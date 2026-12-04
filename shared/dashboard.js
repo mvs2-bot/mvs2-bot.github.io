@@ -78,7 +78,24 @@ const GH_ICON = '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"
 
 let arranging = false; // Sortiermodus („Anordnen“)
 const GRIP_ICON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>';
-const STAR_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>';
+const STAR_SVG = c => `<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>`;
+// Leerer und gefüllter Stern übereinander: CSS blendet je nach .on über (index.html)
+const STAR_ICON = `<span class="swap">${STAR_SVG('empty')}${STAR_SVG('full')}</span>`;
+
+/* Rückmeldung: Element kurz pulsieren lassen (Klasse .did, CSS in index.html). Auch von tools.js genutzt. */
+function pulse(el) {
+  if (!el) return;
+  el.classList.remove('did');
+  void el.offsetWidth; // Animation neu starten
+  el.classList.add('did');
+  el.addEventListener('animationend', () => el.classList.remove('did'), { once: true });
+}
+const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Änderung an den Kacheln als View Transition: Kacheln gleiten an ihren neuen Platz (Fallback: sofort)
+function smoothly(fn) {
+  if (!document.startViewTransition || reduceMotion()) return fn();
+  document.startViewTransition(fn);
+}
 
 // Linien-Symbole für Kopf und Menü (gleiche Strichstärke wie in „Zuhause“)
 const IC = {
@@ -160,13 +177,15 @@ function setFavs(list) {
   favs = list;
   if (changed && started) render();
 }
-async function toggleFav(url) {
-  const before = favs;
-  setFavs(favs.includes(url) ? favs.filter(u => u !== url) : favs.concat(url));
+async function toggleFav(url, btn) {
+  const before = favs, next = favs.includes(url) ? favs.filter(u => u !== url) : favs.concat(url);
+  // Sofortige Rückmeldung am Stern (Überblenden + Puls), danach gleitet die Kachel in ihre Gruppe
+  if (btn) { btn.classList.toggle('on', next.includes(url)); pulse(btn); }
+  setTimeout(() => smoothly(() => setFavs(next)), btn && !reduceMotion() ? 200 : 0);
   try {
-    const { error } = await sb.auth.updateUser({ data: { dash_favs: favs } });
+    const { error } = await sb.auth.updateUser({ data: { dash_favs: next } });
     if (error) throw error;
-  } catch (e) { console.warn('Favorit speichern', e); setFavs(before); }
+  } catch (e) { console.warn('Favorit speichern', e); smoothly(() => setFavs(before)); }
 }
 
 function tileHtml(it, sortable) {
@@ -174,7 +193,7 @@ function tileHtml(it, sortable) {
   const gh = repoUrl(it);
   const fav = isFav(it);
   return `
-        <div class="tile" data-url="${esc(it.url)}">
+        <div class="tile" data-url="${esc(it.url)}" style="view-transition-name:tile-${PROJECTS.indexOf(it)}">
           <a class="main" href="${esc(it.url)}"${shows('name') ? '' : ` aria-label="${esc(it.name)}" title="${esc(it.name)}"`}>
             <span class="ico" style="background:${esc(it.color || '#334155')}">${ico}</span>
             <span class="txt">
@@ -540,15 +559,18 @@ const gate = (() => {
     applyMeta(session.user.user_metadata);
     // Gespeicherte Sitzung kann veraltet sein (auf anderem Gerät geändert): frisch vom Server holen
     sb.auth.getUser().then(({ data }) => { if (data && data.user) applyMeta(data.user.user_metadata); }).catch(() => {});
+    // Schon einmal freigegeben: Dashboard sofort aus dem Cache zeigen, Zugang im Hintergrund prüfen (Schutz macht RLS)
+    const known = remembered() === session.user.id;
+    if (known) startDashboard();
     try {
       const { data, error } = await sb.rpc('overall_has_app_role', { p_app: 'dashboard', p_min_role: 'member' });
       if (error) throw error;
-      if (data) { remember(session.user.id); return startDashboard(); }
+      if (data) { remember(session.user.id); return known || startDashboard(); }
       remember(null);
       $('noAccessEmail').textContent = session.user.email;
       show('noAccess');
     } catch (e) {
-      if (!navigator.onLine && remembered() === session.user.id) return startDashboard();
+      if (known) return; // Netzfehler: Dashboard bleibt offen, der Offline-Hinweis zeigt den Zustand
       show('loginForm'); msg(errText(e));
     }
   }
@@ -599,8 +621,8 @@ gate.check();
 // Stern antippen = Favorit an/aus; „Anordnen“ schaltet den Sortiermodus
 document.getElementById('sections').addEventListener('click', e => {
   const b = e.target.closest('button[data-fav]');
-  if (b) toggleFav(b.dataset.fav);
-  if (e.target.closest('button[data-arrange]')) { arranging = !arranging; render(); }
+  if (b) toggleFav(b.dataset.fav, b);
+  if (e.target.closest('button[data-arrange]')) { arranging = !arranging; smoothly(render); }
 });
 
 /* ---------------- Anordnen: Kacheln ziehen (Maus/Touch) oder per Pfeiltasten verschieben ----------------
@@ -634,8 +656,12 @@ async function saveOrder() {
     const move = ev => {
       const over = document.elementFromPoint(ev.clientX, ev.clientY), t = over && over.closest('.tile');
       if (!t || t === tile || t.parentNode !== grid) return;
-      const tiles = [...grid.children];
+      const tiles = [...grid.children], from = tiles.map(el => el.getBoundingClientRect());
       grid.insertBefore(tile, tiles.indexOf(t) > tiles.indexOf(tile) ? t.nextSibling : t);
+      if (!reduceMotion()) tiles.forEach((el, i) => { // FLIP: alte Position → neue Position
+        const to = el.getBoundingClientRect(), dx = from[i].left - to.left, dy = from[i].top - to.top;
+        if (el !== tile && (dx || dy)) el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: 160, easing: 'cubic-bezier(.2, .8, .2, 1)' });
+      });
     };
     const end = () => {
       tile.classList.remove('dragging');
@@ -658,7 +684,7 @@ async function saveOrder() {
     saveOrder();
   });
   // Esc beendet den Sortiermodus
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && arranging && !document.querySelector('dialog[open]')) { arranging = false; render(); } });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && arranging && !document.querySelector('dialog[open]')) { arranging = false; smoothly(render); } });
 })();
 // Zurück aus einem Projekt (bfcache) oder App wieder im Vordergrund: Zeiten & Status auffrischen
 window.addEventListener('pageshow', e => { if (e.persisted) { loadPushed(); checkSupabase(); loadStreak(); } });

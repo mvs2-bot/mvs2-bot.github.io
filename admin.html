@@ -91,8 +91,7 @@
   .trip select.role-pill { width: auto; flex: none; padding: 6px 28px 6px 12px; font-size: 13px; -webkit-appearance: none; appearance: none; cursor: pointer;
     background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
     background-position: right 13px center, right 9px center; background-size: 4px 4px; background-repeat: no-repeat; }
-  .dlg { border: 0; border-radius: var(--radius); padding: 20px; width: min(440px, calc(100vw - 32px)); background: var(--card); color: var(--text); box-shadow: 0 20px 60px rgba(0, 0, 0, .25); }
-  .dlg::backdrop { background: rgba(0, 0, 0, .35); }
+  .dlg { border: 0; border-radius: var(--radius); padding: 20px; width: min(440px, calc(100vw - 32px)); background: var(--card); color: var(--text); box-shadow: var(--pop); }
   .dlg h3 { margin: 0; font-size: 17px; color: var(--ink); }
   .dlg label.field { max-width: none; }
   .dlg select { width: 100%; }
@@ -138,6 +137,7 @@
 </style>
 <script src="shared/projects.js"></script>
 <script src="shared/settings-nav.js"></script>
+<script src="shared/feedback.js"></script>
 <script src="shared/ios-nav.js" defer></script>
 </head>
 <body class="settings-page">
@@ -206,7 +206,7 @@ const sb = window.supabase ? window.supabase.createClient(CORE.url, CORE.key, { 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const check = ({ data, error }) => { if (error) throw error; return data; };
-function msg(el, text, ok) { el.textContent = text || ''; el.className = 'msg' + (ok ? ' ok' : ''); el.hidden = !text; }
+function msg(el, text, ok) { el.textContent = text || ''; el.className = 'msg' + (ok ? ' ok' : ''); el.hidden = !text; if (text && window.Feedback) Feedback.done(ok); }
 function errText(e) {
   const m = String(e && (e.message || e));
   if (/invalid login credentials/i.test(m)) return 'E-Mail oder Passwort ist falsch.';
