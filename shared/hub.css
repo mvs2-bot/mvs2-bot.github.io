@@ -174,3 +174,21 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .is-home { background: var(--p1-soft); border-radius: 12px; margin: 0 -10px; padding-left: 10px !important; padding-right: 10px !important; }
 .is-home + * { border-top: 0 !important; }
 .home-tag { display: inline-block; margin-left: 6px; font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 999px; background: var(--p1); color: var(--on-p1); vertical-align: 1px; }
+
+/* Rückmeldung (shared/feedback.js): Puls bei Erfolg, Häkchen am Knopf, Lade-Kreis während der Arbeit */
+.did { animation: did .26s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes did { 45% { transform: scale(1.08); } }
+.btn.done::before { content: "✓"; margin-right: 6px; }
+.btn:disabled[aria-busy="true"] { opacity: .75; }
+.btn:disabled[aria-busy="true"]::after { content: ""; display: inline-block; width: 12px; height: 12px; margin-left: 8px; vertical-align: -1px; border-radius: 50%;
+  border: 2px solid currentColor; border-right-color: transparent; animation: hub-spin .7s linear infinite; }
+@keyframes hub-spin { to { transform: rotate(360deg); } }
+/* Trefferflächen am Handy (Fitts) */
+@media (pointer: coarse) { .icon-btn { width: 40px; height: 40px; } .seg button { min-height: 36px; } .switch .ord button { width: 36px; height: 36px; } }
+/* Dialoge: einheitlicher Hintergrund (--scrim aus tokens.css), kurz einblenden; Listen scrollen nicht in die Seite durch */
+dialog::backdrop { background: var(--scrim); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+dialog[open], dialog[open]::backdrop { transition: opacity .15s ease-out, transform .15s ease-out; }
+@starting-style { dialog[open] { opacity: 0; transform: translateY(8px) scale(.98); } dialog[open]::backdrop { opacity: 0; } }
+dialog, .snav { overscroll-behavior: contain; }
+@media (prefers-reduced-motion: reduce) { .did, .btn:disabled[aria-busy="true"]::after { animation: none; } dialog[open], dialog[open]::backdrop { transition: none; } }
+@media (prefers-reduced-transparency: reduce) { dialog::backdrop { -webkit-backdrop-filter: none; backdrop-filter: none; } }

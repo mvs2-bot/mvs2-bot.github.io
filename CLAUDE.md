@@ -27,6 +27,7 @@ Kein Build, kein npm: reines HTML/CSS/JS, supabase-js per CDN. Sprache in UI, Ko
 | `shared/ios-nav.js` | **Original** der iOS-Navigationsleiste; andere Repos haben Kopien |
 | `shared/settings-nav.js` | Seitennavigation der Einstellungsseiten (`SettingsNav.build`, `<section class="pane">`) |
 | `shared/streak.js`, `shared/streak.css` | Streak-Client (Chip, Dialog, Cache `localStorage streak:<uid>`), Doku `docs/STREAK.md` |
+| `shared/feedback.js` | Rückmeldung auf konto/admin: Puls + Häkchen bei Erfolg, Lade-Kreis am Absende-Knopf; Seiten rufen in `msg()` `Feedback.done(ok)` |
 | `shared/kpi.js` | Kennzahl-Chip an Login-Kacheln (`kpi: true` in `PROJECTS`), RPC `overall_tile_kpis`, Cache `kpi:<uid>` |
 | `sw.js` | Service Worker (nur Root), network-first. `ASSETS` ist die einzige Dateiliste. **Bei Änderungen `CACHE` (`mvs2-dashboard-vNN`) hochzählen.** Keine `?v=`-Parameter nötig. |
 | `manifest.json`, `icon.svg`, `favicon.ico`, `icons/` | PWA |
@@ -60,3 +61,6 @@ Kein Build, kein npm: reines HTML/CSS/JS, supabase-js per CDN. Sprache in UI, Ko
   `dash_view` = Ansicht der Kacheln, nur Abweichungen: `size: 'compact'`, `name|desc|changed|kpi|github|counts|status: false`;
   Dashboard setzt daraus Klassen `v-…` an `#sections` (CSS in `index.html`), keine DB-Migration nötig.
 - Neue gecachte Datei → in `ASSETS` von `sw.js` aufnehmen und Version erhöhen.
+- Bewegung: häufige Aktionen ≤ 250 ms und nie blockierend; `prefers-reduced-motion` beachten. Bestätigung per Klasse `.did`
+  (`pulse(el)` im Dashboard, `Feedback.pulse` auf konto/admin), Kachel-Umbau per `smoothly(fn)` (View Transition, Fallback sofort).
+- Dialoge: `<dialog>` mit `::backdrop` aus Token `--scrim` (Regel in index.html/hub.css), Tippflächen am Handy ≥ 40 px.

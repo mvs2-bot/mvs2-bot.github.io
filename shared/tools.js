@@ -17,7 +17,7 @@ function sunTimes(date, lat, lng) {
 }
 (function () {
   const $ = id => document.getElementById(id), out = $('toolOut'), clk = $('clockOut');
-  const show = t => { out.textContent = t; out.hidden = false; };
+  const show = t => { out.textContent = t; out.hidden = false; if (window.pulse) pulse(out); };
   const hm = d => d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
   const getPos = ok => {
     if (!navigator.geolocation) return show('Standort wird von diesem Browser nicht unterstützt.');
