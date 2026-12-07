@@ -5,9 +5,10 @@ Unterprojekte (TravelBase, PegelTracker, …) sind eigene Repos unter `/<Repo>/`
 Kein Build, kein npm: reines HTML/CSS/JS, supabase-js per CDN. Sprache in UI, Kommentaren und Commits: Deutsch.
 
 ## Arbeitsweise (Token-Effizienz)
+- **Git: immer direkt auf `main`** (vorher `git pull --rebase`), keine Feature-Branches, keine Pull Requests, nie Force-Push. Hängt Code von einer noch nicht eingespielten Migration ab: erst nach Stefans „eingespielt“ pushen.
 - Nicht das ganze Repo einlesen. Große Dateien (`shared/dashboard.js` ~700, `admin.html` ~800 Zeilen) per `grep -n` anspringen.
-- Vor dem PR selbst prüfen: Syntax, kaputte Referenzen/IDs, Design-Konsistenz mit `shared/tokens.css` und `shared/hub.css`.
-- Bei Änderung an Architektur, Dateistruktur oder Schema diese Datei im selben PR anpassen (max. 150 Zeilen).
+- Vor dem Push selbst prüfen: Syntax, kaputte Referenzen/IDs, Design-Konsistenz mit `shared/tokens.css` und `shared/hub.css`.
+- Bei Änderung an Architektur, Dateistruktur oder Schema diese Datei im selben Commit anpassen (max. 150 Zeilen).
 - Keine Secrets. Nur öffentliche Publishable Keys sind im Code erlaubt; niemals `service_role`/secret Key.
 
 ## Dateien
@@ -36,7 +37,7 @@ Kein Build, kein npm: reines HTML/CSS/JS, supabase-js per CDN. Sprache in UI, Ko
 ## Supabase-Anbindung
 - Gemeinsames Core-Projekt (Konstante `CORE` mit url/key je Seite), `window.supabase.createClient(CORE.url, CORE.key, …)`.
 - supabase-js `2.45.4` von jsDelivr.
-- **Schema liegt ausschließlich im Repo `supabase-core`** (Migrationen). Schemaänderung = dort neue Migration, eigener PR.
+- **Schema liegt ausschließlich im Repo `supabase-core`** (Migrationen). Schemaänderung = dort neue Migration, eigener Commit dort.
 - Genutzte RPCs: `overall_is_admin`, `overall_app_role(p_app)`, `overall_has_app_role(p_app, p_min_role)`,
   `overall_my_apps` (Kachel-Sichtbarkeit, Fallback `overall_has_app_role`), `overall_usage`, `streak_admin_overview`, `travelbase_admin_overview`, `travelbase_admin_set_member`,
   `travelbase_admin_set_trip_status` (Fest · Vielleicht · Archiviert), `travelbase_admin_rename_trip`, `travelbase_my_trips`, `overall_tile_kpis(p_tz)`.
