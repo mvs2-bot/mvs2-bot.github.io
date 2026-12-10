@@ -29,6 +29,7 @@ Kein Build, kein npm: reines HTML/CSS/JS, supabase-js per CDN. Sprache in UI, Ko
 | `shared/settings-nav.js` | Seitennavigation der Einstellungsseiten (`SettingsNav.build`, `<section class="pane">`) |
 | `shared/streak.js`, `shared/streak.css` | Streak-Client (Chip, Dialog, Cache `localStorage streak:<uid>`), Doku `docs/STREAK.md` |
 | `shared/feedback.js` | Rückmeldung auf konto/admin: Puls + Häkchen bei Erfolg, Lade-Kreis am Absende-Knopf; Seiten rufen in `msg()` `Feedback.done(ok)` |
+| `docs/ANZEIGEARTEN.md` | **Original** des Standards Handy · Tablet · Desktop (Breakpoints, Regeln, Testgrößen) für alle Repos |
 | `shared/kpi.js` | Kennzahl-Chip an Login-Kacheln (`kpi: true` in `PROJECTS`), RPC `overall_tile_kpis`, Cache `kpi:<uid>` |
 | `sw.js` | Service Worker (nur Root), network-first. `ASSETS` ist die einzige Dateiliste. **Bei Änderungen `CACHE` (`mvs2-dashboard-vNN`) hochzählen.** Keine `?v=`-Parameter nötig. |
 | `manifest.json`, `icon.svg`, `favicon.ico`, `icons/` | PWA |
@@ -65,3 +66,8 @@ Kein Build, kein npm: reines HTML/CSS/JS, supabase-js per CDN. Sprache in UI, Ko
 - Bewegung: häufige Aktionen ≤ 250 ms und nie blockierend; `prefers-reduced-motion` beachten. Bestätigung per Klasse `.did`
   (`pulse(el)` im Dashboard, `Feedback.pulse` auf konto/admin), Kachel-Umbau per `smoothly(fn)` (View Transition, Fallback sofort).
 - Dialoge: `<dialog>` mit `::backdrop` aus Token `--scrim` (Regel in index.html/hub.css), Tippflächen am Handy ≥ 40 px.
+
+## Anzeigearten (Handy · Tablet · Desktop)
+- Verbindlich für jede Änderung: `docs/ANZEIGEARTEN.md` (Original für alle Repos). Handy < 768 px · Tablet = iPad Pro hoch und quer (Touch) · Desktop = MacBook (wenig Höhe) und QHD-Monitor (viel Breite, Inhalt begrenzen).
+- Layout nach Breite (`768` / `1024` / `1600 px`), Bedienung nach Eingabe: `(pointer: coarse)` → Tippflächen ≥ 44 px, nichts nur per Hover; Hover-Effekte nur bei `(hover: hover) and (pointer: fine)`.
+- Vor dem Push alle drei prüfen (Playwright): 390×844 · 834×1194 und 1366×1024 mit Touch · 1470×830 und 2560×1440.
