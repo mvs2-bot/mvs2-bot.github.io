@@ -9,10 +9,10 @@ die `CLAUDE.md` der Repos verweisen nur darauf.
 | Art | Geräte im Alltag | Erkennen |
 |---|---|---|
 | **Handy** | iPhone (hoch) | Breite `< 768 px` |
-| **Tablet** | iPad Pro, hoch **und** quer, Finger | Breite `≥ 768 px` **und** Touch `(hover: none) and (pointer: coarse)` |
-| **Desktop** | MacBook (ca. 1470 × 830 sichtbar), QHD-Monitor (2560 × 1440) | Breite `≥ 1024 px` mit Maus/Trackpad `(hover: hover) and (pointer: fine)` |
+| **Tablet** | iPad Pro 11″ (834 × 1194), hoch **und** quer, Finger | Breite `≥ 768 px` **und** Touch `(hover: none) and (pointer: coarse)` |
+| **Desktop** | MacBook 13″ (ca. 1470 × 830 sichtbar), QHD-Monitor (2560 × 1440) | Breite `≥ 1024 px` mit Maus/Trackpad `(hover: hover) and (pointer: fine)` |
 
-Wichtig: Ein iPad Pro quer ist mit 1194–1376 px so breit wie ein MacBook. **Das Layout richtet sich nach der Breite,
+Wichtig: Das iPad Pro 11″ ist quer 1194 px breit (fast wie ein MacBook), aber nur 834 px hoch. **Das Layout richtet sich nach der Breite,
 die Bedienung nach dem Eingabegerät.** Ein iPad quer bekommt also das breite Layout, aber mit Touch-Bedienung.
 
 ## Breakpoints (einheitlich)
@@ -53,9 +53,9 @@ Mit Playwright je Größe ein Screenshot, hell + dunkel, Konsole fehlerfrei, kei
 | Art | Größe (CSS px) | Playwright |
 |---|---|---|
 | Handy | 390 × 844 | `devices['iPhone 13']` |
-| Tablet hoch | 834 × 1194 (iPad Pro 11″) und 1024 × 1366 (iPad Pro 12,9″) | `hasTouch: true, isMobile: true` |
-| Tablet quer | 1366 × 1024 (iPad Pro 12,9″) | `hasTouch: true, isMobile: true` |
-| Desktop | 1470 × 830 (MacBook) und 2560 × 1440 (QHD) | Standard (Maus) |
+| Tablet hoch | 834 × 1194 (iPad Pro 11″) | `hasTouch: true, isMobile: true` |
+| Tablet quer | 1194 × 834 (iPad Pro 11″, wenig Höhe wie das MacBook) | `hasTouch: true, isMobile: true` |
+| Desktop | 1470 × 830 (MacBook 13″) und 2560 × 1440 (QHD) | Standard (Maus) |
 
 Seiten mit Login: Ansichten mit Beispieldaten prüfen (Daten-Aufrufe im Test abfangen) oder mindestens Login-, Lade- und Fehlerzustand.
 In der Rückmeldung kurz nennen, welche Größen geprüft wurden.
