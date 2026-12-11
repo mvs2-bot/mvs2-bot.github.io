@@ -123,6 +123,7 @@ const FROM = {
   migralog:   { label: 'KopfschmerzTracker', url: '/MigraLog/' },
   jobtracker: { label: 'Job Tracker', url: '/JobTracker/' },
   yearinpixels: { label: 'YearInPixels', url: '/YearInPixels/' },
+  microtrack: { label: 'MicroTrack', url: '/MicroTrack/' },
 };
 const from = FROM[new URLSearchParams(location.search).get('from')] || FROM.dashboard;
 $('backLink').textContent = '← ' + from.label;

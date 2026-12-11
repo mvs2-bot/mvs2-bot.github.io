@@ -23,6 +23,8 @@
         jobtracker:    k => ({ text: `${num(k.open)} offen`, title: 'Offene Bewerbungen' }),
         caminotracker: k => ({ text: `${num(k.km)} km`, title: 'Gelaufene Kilometer gesamt' }),
         pegeltracker:  k => ({ text: plural(k.week, 'Getränk', 'Getränke'), title: 'Diese Woche (ohne Koffein)' }),
+        microtrack:    k => ({ text: (k.open ? `${num(k.open)} offen` : 'erledigt') + (k.low ? ` · ${num(k.low)} kaufen` : ''),
+                               title: (k.open ? `Heute noch ${plural(k.open, 'Einnahme', 'Einnahmen')} offen` : 'Heute alles genommen') + (k.low ? `, ${plural(k.low, 'Produkt', 'Produkte')} nachkaufen` : '') }),
         yearinpixels:  k => ({ text: plural(k.days, 'Tag', 'Tage'), title: 'Tage mit Einträgen ' + new Date().getFullYear() }),
     };
 

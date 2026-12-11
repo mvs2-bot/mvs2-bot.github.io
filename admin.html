@@ -266,6 +266,11 @@ const RIGHTS = {
     member: 'Das eigene Jahr aus DailyMind, KopfschmerzTracker, PegelTracker und TravelBase ansehen. Gezeigt wird nur, wofür auch in der Quell-App Zugang besteht. Niemand sonst sieht das Jahr.',
     admin: 'Wie Mitglied, dazu der Link zu den Admin-Einstellungen in der App. Auch Admins sehen kein fremdes Jahr.',
   },
+  microtrack: {
+    guest: 'Kein Zugang.',
+    member: 'Eigenen Supplement-Plan, Einnahmen, Vorrat und Laborwerte führen. Niemand sonst sieht diese Daten.',
+    admin: 'Wie Mitglied, dazu der Link zu den Admin-Einstellungen in der App. Auch Admins sehen keine fremden Daten.',
+  },
   pegeltracker: {
     guest: 'Kein Zugang.',
     member: 'Eigene Getränke eintragen und eigene Getränkesorten anlegen.',
@@ -309,6 +314,7 @@ const FROM = {
   migralog:   { label: 'KopfschmerzTracker', url: '/MigraLog/' },
   jobtracker: { label: 'Job Tracker', url: '/JobTracker/' },
   yearinpixels: { label: 'YearInPixels', url: '/YearInPixels/' },
+  microtrack: { label: 'MicroTrack', url: '/MicroTrack/' },
 };
 const fromId = new URLSearchParams(location.search).get('from');
 const from = FROM[fromId] || FROM.dashboard;
