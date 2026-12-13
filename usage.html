@@ -194,7 +194,13 @@ async function loadGithub() {
   const time = s => new Date(s * 1000).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
   let html = g.token ? '' : `<p class="hint">Ohne Secret <code>GITHUB_USAGE_TOKEN</code> nur öffentliche Repos, keine Actions/Packages.</p>`;
   if (g.actions) html += meter({ label: 'Actions-Minuten', used: g.actions.minutes, limit: g.actions.limit, tip: 'Nur private Repos zählen. Windows ×2, macOS ×10.' });
-  if (g.packages) html += meter({ label: 'Packages', used: g.packages.gb * GB, limit: 500 * MB, fmt: bytes, tip: 'Durchschnitt diesen Monat' });
+  // Speicher wie in GitHubs Warnmail: GB-Stunden bisher ÷ Stunden des ganzen Monats, steigt bis zum Reset
+  const reset = g.reset ? ' · Reset ' + new Date(g.reset).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' }) : '';
+  const gb = v => (v / GB).toLocaleString('de-DE', { maximumFractionDigits: 2 }) + ' GB';   // wie GitHub: 0,45 GB / 0,5 GB
+  const store = (label, s, tip) => meter({ label: label + reset, short: label, used: s.gb * GB, limit: (s.limit_gb ?? 0.5) * GB, fmt: gb,
+    tip: `${tip} Verbraucht = Monatsanteil laut GitHub, steigt bis zum Reset. Aktuell belegt im Schnitt ${bytes(s.avg_gb * GB)}.` });
+  if (g.actions_storage) html += store('Actions-Speicher', g.actions_storage, 'Artefakte und Logs aller Repos, auch öffentlicher.');
+  if (g.packages) html += store('Packages-Speicher', g.packages, 'GitHub Packages (Container, npm …).');
   if (pages.length) html += meter({ label: 'Pages-Größe (' + pages[0].name + ')', used: pages[0].size_kb * 1024, limit: 1 * GB, fmt: bytes,
     tip: 'Größte von ' + pages.length + ' Seiten, Repo inkl. Verlauf. Limit gilt je Seite.' });
   if (g.rate) {
@@ -202,7 +208,11 @@ async function loadGithub() {
     html += meter({ label: 'API-Anfragen · Reset ' + time(g.rate.reset), short: 'GitHub-API-Anfragen', used, limit: g.rate.limit });
   }
   html += `<p class="ln">${nf.format(repos.length)} Repos, ${nf.format(priv.length)} privat${priv.length ? ': ' + priv.map(r => esc(r.name)).join(', ') : ''}.
-    Actions zählen nur bei privaten Repos.${['billing', 'rate', 'repos'].filter(k => err[k] && (k !== 'billing' || g.token)).map(k => ' ' + esc(err[k])).join('')}</p>`;
+    Actions-Minuten zählen nur bei privaten Repos.${['billing', 'rate', 'repos'].filter(k => err[k] && (k !== 'billing' || g.token)).map(k => ' ' + esc(err[k])).join('')}</p>`;
+  const sr = Object.entries(g.actions_storage?.by_repo || {}).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
+  if (sr.length) html += `<details class="more"><summary>Actions-Speicher je Repo</summary>${table(['Repo', 'Verbraucht'], sr.map(([n, v], i) =>
+    `<tr><td><span class="nr">${i + 1}.</span>${esc(n)}</td><td class="num">${bytes(v * GB)}</td></tr>`))}
+    <p class="ln">Aufräumen: Repo → Actions → Artefakte löschen, in Settings → Actions die Aufbewahrung kürzen oder bei <code>upload-artifact</code> <code>retention-days</code> setzen. Bereits Verbrauchtes zählt bis zum Reset.</p></details>`;
   if (repos.length) html += `<details class="more"><summary>Repos nach Größe</summary>${table(['Repo', 'Größe'], repos.map((r, i) =>
     `<tr><td><span class="nr">${i + 1}.</span><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.name)}</a>${r.private ? ' 🔒' : ''}${r.pages ? ' <span class="tag">Pages</span>' : ''}</td><td class="num">${bytes(r.size_kb * 1024)}</td></tr>`))}</details>`;
   $('ghBody').innerHTML = html;
