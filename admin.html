@@ -87,6 +87,9 @@
   span.role-pill { flex: none; min-width: 64px; text-align: center; }
   .role-pill.role-admin { background: var(--p1); color: var(--on-p1); }
   .role-pill.role-member { background: var(--p1-soft); color: var(--p1); }
+  .role-pill.role-traveler { background: var(--ok-soft); color: var(--ok); }
+  .member [data-tb-person] { max-width: 150px; text-overflow: ellipsis; }
+  @media (max-width: 767px) { .member:has([data-tb-person]) { flex-wrap: wrap; } .member:has([data-tb-person]) .who { flex: 1 1 calc(100% - 50px); } }
   .role-pill.role-guest { background: var(--well); color: var(--text); box-shadow: inset 0 0 0 1px var(--sep); }
   .trip select.role-pill { width: auto; flex: none; padding: 6px 28px 6px 12px; font-size: 13px; -webkit-appearance: none; appearance: none; cursor: pointer;
     background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
@@ -216,7 +219,7 @@ function errText(e) {
 }
 const fmtDate = iso => iso ? new Date(iso).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '–';
 const initials = s => (String(s || '?').trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2) || '?').toUpperCase();
-const ROLE_LABEL = { admin: 'Admin', member: 'Mitglied', guest: 'Gast' };
+const ROLE_LABEL = { admin: 'Admin', member: 'Mitglied', traveler: 'Mitreisend', guest: 'Gast' };
 
 /* Wer darf was – je App und Rolle, so wie es die RLS-Regeln in Supabase festlegen.
    Bei neuen Apps oder geänderten Regeln hier nachziehen. */
@@ -545,7 +548,8 @@ const APP_ADMIN = {
 };
 
 /* ---------- TravelBase: Reisen (Status, Freigaben) ---------- */
-const TB_ROLE_HINT = { guest: 'Sieht Karte und Zeitraum', member: 'Sieht zusätzlich den Plan', admin: 'Sieht auch Kosten und darf bearbeiten' };
+const TB_ROLE_HINT = { guest: 'Sieht Karte und Zeitraum', traveler: 'Sieht alles (fremde Buchungen ohne Codes), ändert nur Eigenes, To-dos und eigene Packliste', member: 'Plant mit: Etappen, Buchungen, Listen', admin: 'Darf alles' };
+const TB_ROLES = ['admin', 'member', 'traveler', 'guest'];
 const TB_STATUS = { fest: 'Fest', maybe: 'Vielleicht', archive: 'Archiviert' };
 const TB_UI = { filter: 'active', open: new Set() };   // bleibt beim Neuzeichnen erhalten
 const tbStatus = t => t.archived ? 'archive' : t.tentative ? 'maybe' : 'fest';
@@ -554,7 +558,7 @@ async function travelbaseAdmin(box) {
   const users = new Map(d.users.map(u => [u.id, u]));
   const name = u => u ? (u.display_name || u.email) : 'Unbekanntes Konto';
   const fmt = t => [t.start_date, t.end_date].filter(Boolean).map(fmtDate).join(' – ');
-  const roleOrder = { admin: 0, member: 1, guest: 2 };
+  const roleOrder = { admin: 0, member: 1, traveler: 2, guest: 3 };
   const today = new Date().toISOString().slice(0, 10);
   const past = t => !!t.start_date && (t.end_date || t.start_date) < today;
   // Kommende/offene zuerst (nach Start), danach vergangene (neueste zuerst)
@@ -587,7 +591,8 @@ async function travelbaseAdmin(box) {
             return `<li class="member" data-user="${esc(m.user_id)}">
               <span class="ini">${esc(initials(name(u)))}</span>
               <div class="who"><b>${esc(name(u))}</b><small>${esc(u && u.display_name ? u.email : '')}${u && u.app_role === 'admin' ? ' · sieht als TravelBase-Admin ohnehin alles' : ''}</small></div>
-              <select class="role-pill role-${esc(m.role)}" data-tb-role aria-label="Rolle von ${esc(name(u))}">${roleOptions(m.role, 'Freigabe entziehen')}</select></li>`;
+              ${m.role === 'traveler' ? `<select class="role-pill role-guest" data-tb-person aria-label="Ist Person in der Reise">${[['', 'Person: automatisch'], ...(t.persons || []).map(p => [p.key, 'Ist ' + (p.name || p.key)])].concat(m.person && !(t.persons || []).some(p => p.key === m.person) ? [[m.person, 'Ist ' + m.person]] : []).map(([k, l]) => `<option value="${esc(k)}"${k === (m.person || '') ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>` : ''}
+              <select class="role-pill role-${esc(m.role)}" data-tb-role aria-label="Rolle von ${esc(name(u))}">${roleOptions(m.role, 'Freigabe entziehen', TB_ROLES)}</select></li>`;
           }).join('')}</ul>` : '<p class="note" style="margin:6px 0 0">Noch niemand freigegeben.</p>'}
         </div>
       </details>`;
@@ -600,7 +605,8 @@ async function travelbaseAdmin(box) {
     <div class="tb-list">${shown.map(tripRow).join('') || `<p class="note" style="margin:10px 0">${TB_UI.filter === 'archive' ? 'Das Archiv ist leer.' : TB_UI.filter === 'maybe' ? 'Keine Vielleicht-Reisen.' : 'Noch keine Reisen angelegt.'}</p>`}</div>
     <div class="msg" hidden></div>
     <details class="rights tb-help"><summary>Rollen in einer Reise</summary>
-      <div class="role-key">${['guest', 'member', 'admin'].map(r => `<div><span class="role-pill role-${r}">${ROLE_LABEL[r]}</span><small>${TB_ROLE_HINT[r]}</small></div>`).join('')}</div>
+      <div class="role-key">${['guest', 'traveler', 'member', 'admin'].map(r => `<div><span class="role-pill role-${r}">${ROLE_LABEL[r]}</span><small>${TB_ROLE_HINT[r]}</small></div>`).join('')}</div>
+      <p class="note" style="margin:8px 0 0">Mitreisend: „betrifft“ heißt gebucht von dieser Person oder sie ist bei Transport bzw. Etappe dabei. Die Person wird über den Anzeigenamen gefunden oder in der Auswahl neben der Rolle festgelegt.</p>
       <p class="note" style="margin:8px 0 0">Globale Admins und TravelBase-Admins sehen jede Reise. Wer in der Auswahl fehlt, braucht zuerst Zugang zu TravelBase (Verwaltung → Konten).</p>
     </details>
     <dialog class="dlg" data-tb-dialog aria-labelledby="tbDlgTitle">
@@ -608,7 +614,7 @@ async function travelbaseAdmin(box) {
         <div><h3 id="tbDlgTitle">Person hinzufügen</h3><p class="note" data-tb-trip style="margin:2px 0 0"></p></div>
         <label class="field">Person<select name="user" required></select></label>
         <fieldset class="role-choice"><legend>Rolle in dieser Reise</legend>
-          ${['guest', 'member', 'admin'].map(r => `<label><input type="radio" name="role" value="${r}"${r === 'member' ? ' checked' : ''}><span><b>${ROLE_LABEL[r]}</b><small>${TB_ROLE_HINT[r]}</small></span></label>`).join('')}
+          ${['guest', 'traveler', 'member', 'admin'].map(r => `<label><input type="radio" name="role" value="${r}"${r === 'member' ? ' checked' : ''}><span><b>${ROLE_LABEL[r]}</b><small>${TB_ROLE_HINT[r]}</small></span></label>`).join('')}
         </fieldset>
         <div class="actions" style="justify-content:flex-end;margin:0">
           <button class="btn ghost" type="button" data-tb-cancel>Abbrechen</button>
@@ -621,7 +627,7 @@ async function travelbaseAdmin(box) {
     try { await busy(box, fn); await travelbaseAdmin(box); msg(out(), okText, true); }
     catch (e) { await travelbaseAdmin(box).catch(() => {}); msg(out(), errText(e)); }
   };
-  const set = (trip, user, role, okText) => redo(() => sb.rpc('travelbase_admin_set_member', { p_trip: trip, p_user: user, p_role: role }).then(check), okText);
+  const set = (trip, user, role, okText, person) => redo(() => sb.rpc('travelbase_admin_set_member', Object.assign({ p_trip: trip, p_user: user, p_role: role }, person != null ? { p_person: person } : {})).then(check), okText);
   box.querySelectorAll('details.trip').forEach(el => el.addEventListener('toggle', () => { TB_UI.open[el.open ? 'add' : 'delete'](el.dataset.trip); }));
   box.querySelectorAll('[data-tb-filter]').forEach(b => b.addEventListener('click', () => { TB_UI.filter = b.dataset.tbFilter; travelbaseAdmin(box).catch(e => msg(out(), errText(e))); }));
   box.querySelectorAll('[data-tb-status]').forEach(b => b.addEventListener('click', () => {
@@ -643,6 +649,11 @@ async function travelbaseAdmin(box) {
     const trip = sel.closest('.trip').dataset.trip, user = sel.closest('.member').dataset.user;
     if (!sel.value && !confirm(`${sel.closest('.member').querySelector('b').textContent} sieht diese Reise dann nicht mehr. Freigabe entziehen?`)) { sel.value = d.members.find(m => m.trip_id === trip && m.user_id === user).role; return; }
     set(trip, user, sel.value || null, sel.value ? 'Rolle gespeichert.' : 'Freigabe entzogen.');
+  }));
+
+  box.querySelectorAll('[data-tb-person]').forEach(sel => sel.addEventListener('change', () => {
+    const trip = sel.closest('.trip').dataset.trip, user = sel.closest('.member').dataset.user;
+    set(trip, user, 'traveler', 'Zuordnung gespeichert.', sel.value);
   }));
 
   // Pop-up „Person hinzufügen“: eine Dialog-Box für alle Reisen
