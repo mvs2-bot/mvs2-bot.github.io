@@ -24,8 +24,8 @@ Kein Build, kein npm: reines HTML/CSS/JS, supabase-js per CDN. Sprache in UI, Ko
 | `shared/projects.js` | **Projektliste `PROJECTS`** – neues Projekt = Eintrag kopieren (Felder im Kopfkommentar) |
 | `shared/tokens.css` | **Design-Tokens** (hell + dunkel) für alle Root-Seiten, vor `hub.css`/Seiten-CSS einbinden |
 | `shared/hub.css` | gemeinsames CSS für konto/admin/usage (ohne Tokens) |
-| `shared/overall-account.js` | Kopie aus `supabase-core/shared/` (Profil/Passwort-Modul). Nur im Original ändern. |
-| `shared/ios-nav.js` | **Original** der iOS-Navigationsleiste; andere Repos haben Kopien |
+| `shared/overall-account.js` | Kopie aus `supabase-core/shared/` (Profil/Passwort-Modul), **ausgelieferte Datei** für alle Apps (`/shared/overall-account.js`). Nur im Original ändern, dann hierher kopieren. |
+| `shared/ios-nav.js` | **Einzige** iOS-Navigationsleiste; alle Apps laden `/shared/ios-nav.js` (nur Zuhause hat eine Kopie) |
 | `shared/settings-nav.js` | Seitennavigation der Einstellungsseiten (`SettingsNav.build`, `<section class="pane">`) |
 | `shared/streak.js`, `shared/streak.css` | Streak-Client (Chip, Dialog, Cache `localStorage streak:<uid>`), Doku `docs/STREAK.md` |
 | `shared/feedback.js` | Rückmeldung auf konto/admin: Puls + Häkchen bei Erfolg, Lade-Kreis am Absende-Knopf; Seiten rufen in `msg()` `Feedback.done(ok)` |
@@ -59,7 +59,7 @@ Kein Build, kein npm: reines HTML/CSS/JS, supabase-js per CDN. Sprache in UI, Ko
   (Projekt-Icons dürfen Emoji oder `ICONS`-Schlüssel sein).
 
 ## Konventionen
-- Geteilte Dateien: Original ändern, dann Kopien in allen Repos aktualisieren (`ios-nav.js` hier, `overall-account.js` in supabase-core).
+- Geteilte Dateien liegen zentral unter `/shared/` (Apps laden sie per absolutem Pfad, ihr SW cacht `/shared/…` mit): `ios-nav.js`, `streak.js/.css` nur hier ändern; `overall-account.js` in supabase-core ändern und hierher kopieren. Vorher `tests/smoke/` laufen lassen.
 - Neue Farben als Variable in `shared/tokens.css` (`:root` und Dark-Theme), nicht hart im Markup.
 - Dashboard-Einstellungen pro Konto in `user_metadata`: `dash_order`, `dash_favs`, `dash_hidden`, `dash_view` (lokal gespiegelt).
   `dash_view` = Ansicht der Kacheln, nur Abweichungen: `size: 'compact'`, `name|desc|changed|kpi|github|counts|status: false`;

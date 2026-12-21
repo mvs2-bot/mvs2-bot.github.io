@@ -2,8 +2,9 @@
    Bearbeitet das globale Profil in overall_profiles: Anzeigename, Profilbild, Geburtsdatum,
    Geschlecht, Größe, Gewicht – und das Passwort (Supabase Auth). Alles gilt für alle Apps.
 
-   Original liegt im Repo supabase-core unter shared/overall-account.js. Die Webseiten-Repos haben
-   eine identische Kopie; Änderungen bitte dort machen und in alle Seiten kopieren.
+   Original liegt im Repo supabase-core unter shared/overall-account.js. Ausgeliefert wird die Kopie im
+   Repo mvs2-bot.github.io: alle Apps laden /shared/overall-account.js (keine weiteren Kopien).
+   Änderungen hier machen und nur nach mvs2-bot.github.io/shared/ kopieren.
 
    Benutzung (supabase-js muss schon geladen sein):
      OverallAccount.openSettings({ sb, onChange })   Kontoeinstellungen als Dialog

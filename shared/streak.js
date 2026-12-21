@@ -1,5 +1,5 @@
 /* Streak – gemeinsame Schnittstelle und Anzeige für alle Seiten im Supabase-Core-Projekt.
-   Original im Repo mvs2-bot.github.io (shared/streak.js + streak.css); DailyMind hat eine identische Kopie.
+   Liegt nur im Repo mvs2-bot.github.io (shared/streak.js + streak.css); DailyMind lädt sie zentral per /shared/streak.js.
    Gerechnet wird nur auf dem Server (Migrationen …_streak im Repo supabase-core, Regeln in docs/STREAK.md).
    Hier: Daten holen/melden (mit localStorage nur als Cache) und darstellen. Kein Framework nötig.
 

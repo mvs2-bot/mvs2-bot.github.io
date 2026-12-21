@@ -5,11 +5,12 @@
    Angezeigt wird sie NUR, wenn die Seite auf iOS/iPadOS als installierte Web-App läuft
    (navigator.standalone === true). In Safari, auf Android und am Desktop passiert nichts.
 
-   Original liegt im Repo mvs2-bot.github.io unter shared/ios-nav.js. Die anderen Webseiten-Repos haben
-   eine identische Kopie; Änderungen bitte dort machen und in alle Seiten kopieren.
+   Liegt nur hier (Repo mvs2-bot.github.io). Alle Apps unter mvs2-bot.github.io laden sie zentral per
+   absolutem Pfad /shared/ios-nav.js (keine Kopien mehr). Ausnahme: Zuhause läuft auch vom Pi und hat eine Kopie.
+   Änderungen vorher mit dem Smoke-Test prüfen (tests/smoke/), sie wirken sofort in allen Apps.
 
    Einbinden (am Ende von <head> oder <body>):
-     <script src="shared/ios-nav.js" defer></script>
+     <script src="/shared/ios-nav.js" defer></script>      (im Dashboard selbst: shared/ios-nav.js)
    Optional über Attribute am Script-Tag:
      data-pos="left" | "right" | "center"   Position unten (Standard: left)
      data-bottom="72"                        Abstand nach unten in px, z. B. wenn die Seite eine eigene Leiste unten hat
