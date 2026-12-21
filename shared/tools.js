@@ -34,6 +34,7 @@ function sunTimes(date, lat, lng) {
   }));
 
   const rnd = n => crypto.getRandomValues(new Uint32Array(1))[0] % n;
+  const inTagen = n => n <= 0 ? 'heute' : n === 1 ? 'morgen' : `in ${n} Tagen`;
   $('coinBtn').addEventListener('click', () => show(`Münze: ${rnd(2) ? 'Kopf' : 'Zahl'}`));
   $('diceBtn').addEventListener('click', () => { const n = rnd(6); show(`Würfel: ${'⚀⚁⚂⚃⚄⚅'[n]} ${n + 1}`); });
 
@@ -47,8 +48,8 @@ function sunTimes(date, lat, lng) {
     try {
       const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(3)}&longitude=${lng.toFixed(3)}&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,precipitation&timezone=auto`);
       if (!r.ok) throw 0;
-      const c = (await r.json()).current, n = v => Math.round(v);
-      show(`${n(c.temperature_2m)} °C (gefühlt ${n(c.apparent_temperature)} °C) · ${WX[c.weather_code] || '–'} · Wind ${n(c.wind_speed_10m)} km/h · Niederschlag ${c.precipitation} mm`);
+      const c = (await r.json()).current, n = v => Math.round(v), dez = v => Number(v).toLocaleString('de-DE', { maximumFractionDigits: 1 });
+      show(`${n(c.temperature_2m)} °C (gefühlt ${n(c.apparent_temperature)} °C) · ${WX[c.weather_code] || '–'} · Wind ${n(c.wind_speed_10m)} km/h · Niederschlag ${dez(c.precipitation)} mm`);
     } catch (e) { show('Wetter nicht abrufbar (offline?).'); }
   }));
 
@@ -86,7 +87,7 @@ function sunTimes(date, lat, lng) {
     const names = ['Neumond', 'zunehmende Sichel', 'erstes Viertel', 'zunehmender Mond', 'Vollmond', 'abnehmender Mond', 'letztes Viertel', 'abnehmende Sichel'];
     const light = Math.round((1 - Math.cos(2 * Math.PI * age / P)) / 2 * 100);
     const toFull = (P / 2 - age + P) % P, toNew = P - age;
-    show(`Mond: ${names[Math.round(age / P * 8) % 8]} · ${light} % beleuchtet · nächster Vollmond in ${Math.round(toFull)} Tagen · Neumond in ${Math.round(toNew)} Tagen`);
+    show(`Mond: ${names[Math.round(age / P * 8) % 8]} · ${light} % beleuchtet · nächster Vollmond ${inTagen(Math.round(toFull))} · Neumond ${inTagen(Math.round(toNew))}`);
   });
 
   // Reisen 2027 – Termine hier pflegen
@@ -96,7 +97,7 @@ function sunTimes(date, lat, lng) {
     const days = d => Math.round((new Date(d + 'T00:00') - today) / 864e5);
     show(TRIPS.map(t => {
       const a = days(t.start), b = days(t.end);
-      return `${t.name}: ${a > 0 ? `noch ${a} Tage` : b >= 0 ? `läuft (Tag ${1 - a})` : 'vorbei'}`;
+      return `${t.name}: ${a > 0 ? (a === 1 ? 'morgen' : `noch ${a} Tage`) : b >= 0 ? `läuft (Tag ${1 - a})` : 'vorbei'}`;
     }).join(' · '));
   });
 })();

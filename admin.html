@@ -102,7 +102,7 @@
   .role-choice legend { font-size: 12px; font-weight: 500; color: var(--mute); margin-bottom: 4px; padding: 0; }
   .role-choice label { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 12px; background: var(--well); cursor: pointer; }
   .role-choice label:has(:checked) { background: var(--p1-soft); box-shadow: inset 0 0 0 1.5px var(--p1); }
-  .role-choice input { accent-color: var(--p1); width: 18px; height: 18px; margin: 0; }
+  .role-choice input { accent-color: var(--p1); width: 18px; height: 18px; margin: 0; flex: none; }
   .role-choice b { display: block; font-size: 14px; font-weight: 600; color: var(--ink); }
   .role-choice small { display: block; font-size: 12px; color: var(--mute); }
   .member + .member { border-top: 1px solid var(--sep); }
@@ -137,6 +137,7 @@
   .sub { margin: 16px 0 0; font-size: 13px; font-weight: 600; color: var(--ink); }
   #g-users .list { margin-top: 14px; }
   .app-rights { margin-bottom: 12px; }
+  @media (pointer: coarse) { .trip select.role-pill { min-height: 44px; } }
 </style>
 <script src="shared/projects.js"></script>
 <script src="shared/settings-nav.js"></script>
@@ -400,7 +401,7 @@ function renderGlobal() {
           <summary><div class="item-head">
             <span class="ini">${esc(initials(u.display_name || u.email))}</span>
             <div class="who"><b>${esc(u.display_name || u.email)}${me ? ' <span class="pill">Du</span>' : ''}</b>
-              <small>${esc(u.email)} · angelegt ${fmtDate(u.created_at)} · ${u.last_sign_in_at ? 'zuletzt angemeldet ' + fmtDate(u.last_sign_in_at) : 'noch nie angemeldet'}</small>
+              <small>${u.display_name ? esc(u.email) + ' · ' : ''}angelegt ${fmtDate(u.created_at)} · ${u.last_sign_in_at ? 'zuletzt angemeldet ' + fmtDate(u.last_sign_in_at) : 'noch nie angemeldet'}</small>
               <div class="sum"><span class="pill${admin ? ' strong' : ''}">${admin ? 'Admin (global, alle Apps)' : ROLE_LABEL[u.role] || esc(u.role)}</span>${admin ? '' : has.length
                 ? has.map(a => `<span class="pill">${esc(a.name)}: ${ROLE_LABEL[u.access[a.id]] || esc(u.access[a.id])}</span>`).join('')
                 : '<span class="pill">keine App</span>'}</div></div>
@@ -671,7 +672,10 @@ async function travelbaseAdmin(box) {
     form.user.focus();
   }));
   dlg.querySelector('[data-tb-cancel]').addEventListener('click', () => dlg.close());
-  dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); }); // Klick neben das Pop-up schließt es
+  dlg.addEventListener('click', e => { // Klick neben das Pop-up schließt es (nicht der Innenrand, der zählt auch als dlg)
+    const r = dlg.getBoundingClientRect();
+    if (e.target === dlg && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) dlg.close();
+  });
   form.addEventListener('submit', e => {
     e.preventDefault();
     if (!form.user.value) return form.user.focus();
@@ -709,7 +713,7 @@ async function questlogAdmin(box, ctx) {
       return `<details class="item${u.role === 'gamemaster' ? ' is-admin' : ''}" data-id="${esc(u.id)}"${open.has(u.id) ? ' open' : ''}>
         <summary class="item-head">
           <span class="ini">${esc(initials(u.display_name || u.player_name || u.email))}</span>
-          <div class="who"><b>${esc(u.display_name || u.player_name || u.email)}${self ? ' <span class="pill">Du</span>' : ''}</b><small>${esc(u.email)}</small></div>
+          <div class="who"><b>${esc(u.display_name || u.player_name || u.email)}${self ? ' <span class="pill">Du</span>' : ''}</b><small>${u.display_name || u.player_name ? esc(u.email) : ''}</small></div>
           <span class="pill${u.role === 'gamemaster' ? ' strong' : ''}">${QL_ROLE[u.role] || esc(u.role)}</span>
           <span class="pill">Level ${u.level}</span>
         </summary>

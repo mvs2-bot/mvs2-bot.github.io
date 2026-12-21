@@ -184,7 +184,11 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
   border: 2px solid currentColor; border-right-color: transparent; animation: hub-spin .7s linear infinite; }
 @keyframes hub-spin { to { transform: rotate(360deg); } }
 /* Trefferflächen am Handy (Fitts) */
-@media (pointer: coarse) { .icon-btn { width: 40px; height: 40px; } .seg button { min-height: 36px; } .switch .ord button { width: 36px; height: 36px; } }
+@media (pointer: coarse) {
+  .icon-btn { width: 44px; height: 44px; } .seg button, .btn, .btn.small, .snav a { min-height: 44px; } .switch .ord button { width: 44px; height: 44px; }
+  details.card > summary { min-height: 44px; }
+  .bar .home, .back { position: relative; } .bar .home::after, .back::after { content: ""; position: absolute; inset: -7px -2px; }
+}
 /* Dialoge: einheitlicher Hintergrund (--scrim aus tokens.css), kurz einblenden; Listen scrollen nicht in die Seite durch */
 dialog::backdrop { background: var(--scrim); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
 dialog[open], dialog[open]::backdrop { transition: opacity .15s ease-out, transform .15s ease-out; }

@@ -691,6 +691,13 @@ async function saveOrder() {
 window.addEventListener('pageshow', e => { if (e.persisted) { loadPushed(); checkSupabase(); loadStreak(); } });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { paintPushed(); loadPushed(); checkSupabase(); if (started) loadStreak(); } });
 
+/* Klick auf den abgedunkelten Hintergrund eines <dialog>? (e.target ist auch beim Innenrand der Dialog selbst) */
+function outside(dlg, e) {
+  if (e.target !== dlg) return false;
+  const r = dlg.getBoundingClientRect();
+  return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+}
+
 /* ---------------- Suche (Lupe / Taste „/“ / Strg+K) ---------------- */
 (function () {
   const dlg = document.getElementById('searchDlg');
@@ -727,11 +734,11 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
     else if (e.key === 'Enter' && hits[sel]) { location.href = hits[sel].url; e.preventDefault(); }
   });
   // Klick auf den abgedunkelten Hintergrund schließt das Fenster
-  dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+  dlg.addEventListener('click', e => { if (outside(dlg, e)) dlg.close(); });
   document.addEventListener('keydown', e => {
     if (!document.body.classList.contains('unlocked')) return;
     const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
-    if ((e.key === '/' && !typing) || (e.key.toLowerCase() === 'k' && (e.ctrlKey || e.metaKey))) { e.preventDefault(); open(); }
+    if ((e.key === '/' && !typing) || (String(e.key).toLowerCase() === 'k' && (e.ctrlKey || e.metaKey))) { e.preventDefault(); open(); }
   });
 })();
 

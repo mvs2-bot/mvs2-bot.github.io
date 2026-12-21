@@ -619,7 +619,7 @@ async function renderApps(user) {
       catch (e) { card.querySelector('.app-body').innerHTML = `<p class="note" style="margin:0">${esc(errText(e))}</p>`; }
     }));
     return { withSettings, rest };
-  } catch (e) { host.innerHTML = `<section class="pane" id="weitere"><div class="card"><p class="note" style="margin:0">${esc(errText(e))}</p></div></section>`; return { withSettings: [], rest: [] }; }
+  } catch (e) { host.innerHTML = `<section class="pane" id="weitere"><div class="card"><p class="note" style="margin:0">${esc(errText(e))}</p></div></section>`; return { withSettings: [], rest: [], failed: true }; }
 }
 
 /* ---------------- Seite aufbauen ---------------- */
@@ -648,7 +648,7 @@ async function start() {
       { id: 'darstellung', label: 'Darstellung', icon: 'display', color: '#5856d6' },
     ] },
     { title: 'Apps', items: apps.withSettings.map(x => Object.assign(appIcon(x.app.id, x.app.name), { id: 'app-' + x.app.id, feature: x.app.id === 'dashboard' ? 'Startseite' : '' }))
-      .concat(apps.rest.length ? [{ id: 'weitere', label: 'Weitere Apps', icon: 'apps', color: '#8e8e93' }] : []) },
+      .concat(apps.rest.length || apps.failed ? [{ id: 'weitere', label: 'Weitere Apps', icon: 'apps', color: '#8e8e93' }] : []) },
   ]);
   nav({ withSettings: [], rest: [] });
   nav(await renderApps(user));

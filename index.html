@@ -307,7 +307,13 @@
   .mini::before { content: ""; position: absolute; inset: -6px -2px; }
   .group-head .arrange { position: relative; }
   .group-head .arrange::before { content: ""; position: absolute; inset: -10px -4px; }
-  @media (pointer: coarse) { .icon-btn { width: 40px; height: 40px; } .mini { width: 32px; height: 32px; } }
+  /* Touch: Tippflächen mind. 44 px (ANZEIGEARTEN.md), sichtbar bleibt die kleine Form */
+  @media (pointer: coarse) {
+    .icon-btn { width: 44px; height: 44px; } .mini { width: 32px; height: 32px; } .mini::before { inset: -6px; }
+    .fold, .live, .foot .streak-chip { position: relative; }
+    .fold::after, .live::after, .foot .streak-chip::before { content: ""; position: absolute; inset: -12px -4px; }
+    .live::after { inset: -14px -4px -15px; } .foot .streak-chip::before { inset: -8px -2px; }
+  }
   /* Dialoge: einheitlicher Hintergrund (--scrim), kurz einblenden; Listen scrollen nicht in die Seite durch */
   dialog::backdrop { background: var(--scrim); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
   dialog[open], dialog[open]::backdrop { transition: opacity .15s ease-out, transform .15s ease-out; }
