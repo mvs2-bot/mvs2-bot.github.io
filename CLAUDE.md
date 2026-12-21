@@ -29,6 +29,7 @@ Kein Build, kein npm: reines HTML/CSS/JS, supabase-js per CDN. Sprache in UI, Ko
 | `shared/settings-nav.js` | Seitennavigation der Einstellungsseiten (`SettingsNav.build`, `<section class="pane">`) |
 | `shared/streak.js`, `shared/streak.css` | Streak-Client (Chip, Dialog, Cache `localStorage streak:<uid>`), Doku `docs/STREAK.md` |
 | `shared/feedback.js` | Rückmeldung auf konto/admin: Puls + Häkchen bei Erfolg, Lade-Kreis am Absende-Knopf; Seiten rufen in `msg()` `Feedback.done(ok)` |
+| `docs/OPTIMIERUNG.md` | Gruppen aller Repos (Verbund · öffentliche Einzel-Apps · eigenständig · privat) + Backlog offen/erledigt |
 | `docs/ANZEIGEARTEN.md` | **Original** des Standards Handy · Tablet · Desktop (Breakpoints, Regeln, Testgrößen) für alle Repos |
 | `shared/kpi.js` | Kennzahl-Chip an Login-Kacheln (`kpi: true` in `PROJECTS`), RPC `overall_tile_kpis`, Cache `kpi:<uid>` |
 | `sw.js` | Service Worker (nur Root), network-first. `ASSETS` ist die einzige Dateiliste. **Bei Änderungen `CACHE` (`mvs2-dashboard-vNN`) hochzählen.** Keine `?v=`-Parameter nötig. |

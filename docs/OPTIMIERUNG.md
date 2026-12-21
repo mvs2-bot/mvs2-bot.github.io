@@ -1,0 +1,27 @@
+# Optimierung aller Repos (lebende Liste)
+
+Backlog und Stand der übergreifenden Aufräumarbeiten in den Repos von `mvs2-bot`. Grundlage: Repo-Analyse vom 21.12.2026.
+Neue Befunde hier unter „Offen“ ergänzen; Erledigtes mit Commit-Link nach „Erledigt“ verschieben.
+
+## Gruppen (gelten vor jeder Aufgabe)
+
+| Gruppe | Repos | Was gilt |
+| --- | --- | --- |
+| **1 Verbund** (öffentlich, Pages, Login, Supabase `core`, Dashboard) | mvs2-bot.github.io, TravelBase, RealWorld-Questlog, MatchBoard, PegelTracker, DailyMind, MigraLog, MicroTrack, JobTracker, YearInPixels, CaminoTracker + **supabase-core** (privat, einzige Schema-Quelle) | Gemeinsame Dateien (`ios-nav.js`, `streak.*`, `overall-account.js`, später `/shared/`), gemeinsames Theme `overall-theme`, Schema nur per Migration mit Test, Reihenfolge supabase-core → Dashboard → Apps, Anzeigearten, Screenshots, SW-Version. Keine persönlichen Daten im Code. |
+| **2 Öffentliche Einzel-Apps** (Pages, ohne Login, offline-PWA) | QuickTools, Cupulator, ErsteHilfe, Muenzwurf, QuicKniff, QuickSTL, DepotDuell, Fujifilm-X100VI, Spitznamensuche-Camper | Wie Gruppe 1, aber ohne Supabase/Dashboard-Daten: `ios-nav.js`, `overall-theme`, Anzeigearten, SW-Version. Keine persönlichen Daten. |
+| **3 Öffentlich, eigenständig** | bfsg-toolkit (Cloudflare, Node) | Eigene Regeln (CLAUDE.md), `npm test`; nichts aus dem Verbund einbinden. Keine Kunden-/persönlichen Daten. |
+| **4 Privat, eigenständig** | Zuhause (vom Pi, privat), Spiegel, Couchpilot, SysPulse, MyPhonebox, kindle-pw4, wohnung-unten, prompts, 3d-forge-vault | Nur die eigene CLAUDE.md. **Kein** Rollout gemeinsamer Dateien, keine `/shared/`-Pfade, kein Theme-Umbau, keine Anzeigearten-Pflicht (außer die CLAUDE.md sagt es). Eigene Tests/Builds grün. Persönliche Hausdaten (Grundriss, Gerätenamen) sind ok, Secrets/Tokens nie. Gemeinsam nur: direkt auf `main`, nie Force-Push. |
+
+## Offen
+
+- [ ] 3.1 Supabase-Sicherheit: Admin-Funktionen auf interne Rollenprüfung prüfen (+ Test je Funktion), `revoke` für `matchboard_check_match`, `questlog_get_public_stats` als absichtlich öffentlich dokumentieren, `travelbase_activities_alt` prüfen.
+- [ ] 3.6 Smoke-Tests (Playwright) für Gruppe 1 + 2, vor dem `/shared/`-Umbau.
+- [ ] 3.3/4 Gemeinsame Dateien zentral (Schritte 1–3, Pilot Dashboard), Drift `streak.js` in DailyMind beheben; nur Gruppe 1 + 2.
+- [ ] 3.4 Theme-Schlüssel: alle Apps der Gruppe 1 + 2 lesen `overall-theme`, alte Werte einmalig übernehmen; generische localStorage-Schlüssel mit App-Präfix.
+- [ ] 3.2 Performance-Migration (FK-Indizes, Policies zusammenfassen).
+- [ ] 3.7/3.8 Keepalive zusammenlegen, SW für CaminoTracker und QuickSTL, Root-README.
+- [ ] 3.5 CDN mit SRI bzw. Vendor-Ordner; 3d-forge-vault LFS (ohne Historie umzuschreiben).
+
+## Erledigt
+
+- [x] Schritt 0: CLAUDE.md in allen 31 Repos, Regel „direkt auf `main`“ überall (21.12.2026). Neu: Couchpilot, Spiegel, Zuhause, bfsg-toolkit, wohnung-unten; umgestellt: MyPhonebox, SysPulse, kindle-pw4.
