@@ -24,5 +24,5 @@ Neue Befunde hier unter „Offen“ ergänzen; Erledigtes mit Commit-Link nach �
 
 ## Erledigt
 
-- [x] 3.1 Supabase-Sicherheit (21.12.2026, [74b9c9d](https://github.com/mvs2-bot/supabase-core/commit/74b9c9d)): alle 9 Admin-Funktionen prüfen die Rolle bereits intern (live geprüft), Rechte festgeschrieben + Test „Mitglied → Fehler“ je Funktion; `matchboard_check_match` ohne EXECUTE; `questlog_get_public_stats` als absichtlich öffentlich kommentiert. Migration `20261221171500_overall_security_hardening` live einspielen.
+- [x] 3.1 Supabase-Sicherheit (21.12.2026, [74b9c9d](https://github.com/mvs2-bot/supabase-core/commit/74b9c9d)): alle 9 Admin-Funktionen prüfen die Rolle bereits intern (live geprüft), Rechte festgeschrieben + Test „Mitglied → Fehler“ je Funktion; `matchboard_check_match` ohne EXECUTE; `questlog_get_public_stats` als absichtlich öffentlich kommentiert. Migration `20261221171500_overall_security_hardening` live eingespielt und geprüft.
 - [x] Schritt 0: CLAUDE.md in allen 31 Repos, Regel „direkt auf `main`“ überall (21.12.2026). Neu: Couchpilot, Spiegel, Zuhause, bfsg-toolkit, wohnung-unten; umgestellt: MyPhonebox, SysPulse, kindle-pw4.
