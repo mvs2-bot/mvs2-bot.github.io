@@ -14,7 +14,7 @@ Neue Befunde hier unter „Offen“ ergänzen; Erledigtes mit Commit-Link nach �
 
 ## Offen
 
-- [ ] 3.1 Supabase-Sicherheit: Admin-Funktionen auf interne Rollenprüfung prüfen (+ Test je Funktion), `revoke` für `matchboard_check_match`, `questlog_get_public_stats` als absichtlich öffentlich dokumentieren, `travelbase_activities_alt` prüfen.
+- [ ] `travelbase_activities_alt` (Sicherung, 155 Zeilen, 144 kB, kein Zugriff für anon/authenticated): 3 Zeilen ohne Gegenstück in `travelbase_ideas` (vermutlich danach im Ideenspeicher gelöscht). Vor dem Löschen der Tabelle kurz bestätigen lassen, dann eigene Migration.
 - [ ] 3.6 Smoke-Tests (Playwright) für Gruppe 1 + 2, vor dem `/shared/`-Umbau.
 - [ ] 3.3/4 Gemeinsame Dateien zentral (Schritte 1–3, Pilot Dashboard), Drift `streak.js` in DailyMind beheben; nur Gruppe 1 + 2.
 - [ ] 3.4 Theme-Schlüssel: alle Apps der Gruppe 1 + 2 lesen `overall-theme`, alte Werte einmalig übernehmen; generische localStorage-Schlüssel mit App-Präfix.
@@ -24,4 +24,5 @@ Neue Befunde hier unter „Offen“ ergänzen; Erledigtes mit Commit-Link nach �
 
 ## Erledigt
 
+- [x] 3.1 Supabase-Sicherheit (21.12.2026, [74b9c9d](https://github.com/mvs2-bot/supabase-core/commit/74b9c9d)): alle 9 Admin-Funktionen prüfen die Rolle bereits intern (live geprüft), Rechte festgeschrieben + Test „Mitglied → Fehler“ je Funktion; `matchboard_check_match` ohne EXECUTE; `questlog_get_public_stats` als absichtlich öffentlich kommentiert. Migration `20261221171500_overall_security_hardening` live einspielen.
 - [x] Schritt 0: CLAUDE.md in allen 31 Repos, Regel „direkt auf `main`“ überall (21.12.2026). Neu: Couchpilot, Spiegel, Zuhause, bfsg-toolkit, wohnung-unten; umgestellt: MyPhonebox, SysPulse, kindle-pw4.
