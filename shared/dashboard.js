@@ -578,9 +578,11 @@ const gate = (() => {
 
   async function logout() {
     remember(null);
-    // Offline schlägt signOut fehl und die Sitzung bliebe; dann nur lokal abmelden
+    // Offline schlägt signOut fehl (auch scope 'local') und die Sitzung bliebe; dann hier selbst entfernen
     if (sb) { const r = await sb.auth.signOut().catch(e => ({ error: e }));
-      if (r && r.error) await sb.auth.signOut({ scope: 'local' }).catch(() => {}); }
+      if (r && r.error) { try { localStorage.removeItem(sb.auth.storageKey); } catch (e) {} } }
+    // Offline-Kopien der Apps mit persönlichen Daten entfernen (gemeinsame Sitzung); ungesendete Änderungen bleiben
+    try { Object.keys(localStorage).filter(k => /^(jobtracker|yearinpixels)-(cache|me|access)-/.test(k)).forEach(k => localStorage.removeItem(k)); } catch (e) {}
     document.body.classList.remove('signed-in');
     profileMenu.refresh(null);
     show('loginForm'); msg('');

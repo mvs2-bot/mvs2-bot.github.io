@@ -594,7 +594,7 @@ async function travelbaseAdmin(box) {
             return `<li class="member" data-user="${esc(m.user_id)}">
               <span class="ini">${esc(initials(name(u)))}</span>
               <div class="who"><b>${esc(name(u))}</b><small>${esc(u && u.display_name ? u.email : '')}${u && u.app_role === 'admin' ? ' · sieht als TravelBase-Admin ohnehin alles' : ''}</small></div>
-              ${m.role === 'traveler' ? `<select class="role-pill role-guest" data-tb-person aria-label="Ist Person in der Reise">${[['', 'Person: automatisch'], ...(t.persons || []).map(p => [p.key, 'Ist ' + (p.name || p.key)])].concat(m.person && !(t.persons || []).some(p => p.key === m.person) ? [[m.person, 'Ist ' + m.person]] : []).map(([k, l]) => `<option value="${esc(k)}"${k === (m.person || '') ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>` : ''}
+              ${m.role === 'traveler' ? `<select class="role-pill role-guest" data-tb-person aria-label="Ist Person in der Reise">${[['', 'Person wählen …'], ...(t.persons || []).map(p => [p.key, 'Ist ' + (p.name || p.key)])].concat(m.person && !(t.persons || []).some(p => p.key === m.person) ? [[m.person, 'Ist ' + m.person]] : []).map(([k, l]) => `<option value="${esc(k)}"${k === (m.person || '') ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>` : ''}
               <select class="role-pill role-${esc(m.role)}" data-tb-role aria-label="Rolle von ${esc(name(u))}">${roleOptions(m.role, 'Freigabe entziehen', TB_ROLES)}</select></li>`;
           }).join('')}</ul>` : '<p class="note" style="margin:6px 0 0">Noch niemand freigegeben.</p>'}
         </div>

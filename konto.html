@@ -666,9 +666,11 @@ $('loginForm').addEventListener('submit', async e => {
 });
 document.querySelectorAll('[data-logout]').forEach(b => b.addEventListener('click', async () => {
   try { localStorage.removeItem('dash-access'); } catch (e) {}
-  // Offline schlägt signOut fehl und die Sitzung bliebe; dann nur lokal abmelden
+  // Offline schlägt signOut fehl (auch scope 'local') und die Sitzung bliebe; dann hier selbst entfernen
   { const r = await sb.auth.signOut().catch(e => ({ error: e }));
-    if (r && r.error) await sb.auth.signOut({ scope: 'local' }).catch(() => {}); }
+    if (r && r.error) { try { localStorage.removeItem(sb.auth.storageKey); } catch (e) {} } }
+  // Offline-Kopien der Apps mit persönlichen Daten entfernen (gemeinsame Sitzung); ungesendete Änderungen bleiben
+  try { Object.keys(localStorage).filter(k => /^(jobtracker|yearinpixels)-(cache|me|access)-/.test(k)).forEach(k => localStorage.removeItem(k)); } catch (e) {}
   location.href = from.url;
 }));
 if (sb) sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT') { shown = null; setTimeout(start, 0); } });
