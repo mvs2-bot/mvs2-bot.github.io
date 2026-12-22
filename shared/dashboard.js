@@ -156,7 +156,7 @@ const iconHtml = it => (ICONS[it.icon] || esc(it.icon))
   + (it.img ? `<img src="${esc(it.img)}" alt="" loading="lazy" onerror="this.remove()">` : '');
 
 /* ---------------- Favoriten (Stern, nur lokal auf diesem Gerät) ---------------- */
-/* ---------------- Einklappen (Mit Login, Ohne Login, Schnellzugriff, Mini-Tools; nur auf diesem Gerät) ---------------- */
+/* ---------------- Einklappen (Heute, Mit Login, Ohne Login, Schnellzugriff, Mini-Tools; nur auf diesem Gerät) ---------------- */
 const FOLD_KEY = 'dash-folded';
 const CHEV_ICON = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
 let folded = [];
@@ -752,6 +752,8 @@ async function saveOrder(grid) {
 })();
 // Zurück aus einem Projekt (bfcache) oder App wieder im Vordergrund: Zeiten & Status auffrischen
 window.addEventListener('pageshow', e => { if (e.persisted) { loadPushed(); checkSupabase(); loadStreak(); } });
+// Fenster nebeneinander: Zurückklicken ins Dashboard löst kein visibilitychange aus
+window.addEventListener('focus', () => { if (started && sb) { let id = null; try { id = localStorage.getItem(ACCESS_KEY); } catch (e) {} if (id) Today.load(sb, id); } });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { paintPushed(); loadPushed(); checkSupabase(); if (started) loadStreak(); } });
 
 /* Klick auf den abgedunkelten Hintergrund eines <dialog>? (e.target ist auch beim Innenrand der Dialog selbst) */

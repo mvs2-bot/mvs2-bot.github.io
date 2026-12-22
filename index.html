@@ -461,7 +461,8 @@
 <main class="wrap">
   <p class="offline-note" id="offlineNote" role="status" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 2l20 20M8.5 16.5a5 5 0 0 1 7 0M5 12.9a10 10 0 0 1 5.2-2.8M19 12.9a10 10 0 0 0-2-1.4M1.4 9a15 15 0 0 1 4.2-2.7M22.6 9A15 15 0 0 0 10.7 5M12 20h.01"/></svg><span></span></p>
   <div>
-  <section class="group" id="todaySec" aria-label="Heute" hidden>
+  <section class="group" id="todaySec" aria-labelledby="todayH" data-fold="today" hidden>
+    <div class="group-head"><h2 id="todayH"><button class="fold" type="button" aria-expanded="true">Heute<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h2><span class="count" id="todayCount" hidden></span></div>
     <div class="today-grid" id="todayGrid"></div>
   </section>
   <div id="sections"></div>

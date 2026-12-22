@@ -9,7 +9,7 @@
    Nutzt esc, shows, visible, PROJECTS, streakSt aus shared/dashboard.js. */
 const Today = (() => {
   const KEY = 'dash-today', WX_KEY = 'dash-wx';
-  const TTL = 5 * 60e3, WX_TTL = 30 * 60e3, POS_TTL = 3 * 3600e3;
+  const TTL = 5e3, WX_TTL = 30 * 60e3, POS_TTL = 3 * 3600e3;
   const TRIP_DAYS = 120; // Reise erst ab so vielen Tagen vorher zeigen
   const $ = id => document.getElementById(id);
   const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
@@ -50,23 +50,26 @@ const Today = (() => {
   const trips = () => (data.trips || []).filter(t => daysTo(t.end || t.start) >= 0).sort((a, b) => a.start < b.start ? -1 : 1);
 
   const can = app => PROJECTS.some(it => it.app === app && visible(it));
+  /* Bei jedem Öffnen und Zurückkommen frisch vom Server (TTL fängt nur Doppelaufrufe ab), damit Gelöschtes sofort verschwindet.
+     Schlägt eine Quelle fehl, bleibt nur deren letzter Stand stehen. */
   let loading = null;
   async function fetchAll(sb) {
     const next = { id: uid, t: Date.now(), trips: data.trips || [], tasks: data.tasks || [] };
     const until = new Date(); until.setDate(until.getDate() + 7);
+    const quiet = e => { if (navigator.onLine) console.warn('Heute', e); };
     await Promise.all([
       (allowed || []).includes('travelbase') && sb.rpc('travelbase_my_trips').then(({ data: rows, error }) => {
         if (error) throw error;
         next.trips = (rows || []).filter(t => t.start_date && !t.tentative && !t.archived)
           .map(t => ({ title: t.title, start: t.start_date, end: t.end_date }));
-      }),
+      }).catch(quiet),
       (allowed || []).includes('jobtracker') && sb.from('jobtracker_tasks')
         .select('kind, title, due_date, due_time, jobtracker_applications(company, archived_at)')
         .is('done_at', null).lte('due_date', iso(until)).order('due_date').limit(20).then(({ data: rows, error }) => {
           if (error) throw error;
           next.tasks = (rows || []).filter(t => !(t.jobtracker_applications || {}).archived_at)
             .map(t => ({ kind: t.kind, title: t.title, date: t.due_date, time: t.due_time, company: (t.jobtracker_applications || {}).company || '' }));
-        }),
+        }).catch(quiet),
     ]);
     return next;
   }
@@ -77,7 +80,6 @@ const Today = (() => {
     loadWeather();
     if (loading || (!force && data.t && Date.now() - data.t < TTL)) return loading;
     loading = fetchAll(sb).then(next => { if (next.id === uid) { data = next; write(KEY, data); paint(); } })
-      .catch(e => { if (navigator.onLine) console.warn('Heute', e); })
       .finally(() => { loading = null; });
     return loading;
   }
@@ -188,6 +190,8 @@ const Today = (() => {
   function paint() {
     const sec = $('todaySec'), list = shows('today') && started && allowed ? cards() : [];
     sec.hidden = !list.length;
+    const n = list.filter(c => c.href).length, cnt = $('todayCount'); // ohne Wetter: so viel steht an, auch eingeklappt sichtbar
+    cnt.textContent = n; cnt.hidden = !n || !shows('counts');
     const html = list.map(card).join('');
     if (html !== last) { last = html; $('todayGrid').innerHTML = html; } // unverändert: Fokus und Antippen nicht stören
   }
