@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>mvs2 · Nutzung &amp; Limits</title>
-<meta name="theme-color" content="#f4f6fb">
+<meta name="theme-color" content="#f2f2f7">
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" sizes="180x180">
@@ -101,7 +101,7 @@
 <script>
 const CORE = { url: 'https://syaonnedmidaipwjjmio.supabase.co', key: 'sb_publishable_a3tggKZJmotlFtIqKKdSYg_cNsazRkX', ref: 'syaonnedmidaipwjjmio' };
 const APPS = { overall: 'Konten & Rollen', travelbase: 'TravelBase', questlog: 'Quest Log', matchboard: 'MatchBoard', pegel: 'PegelTracker',
-  dailymind: 'DailyMind', streak: 'Streaks', camino: 'CaminoTracker', migralog: 'KopfschmerzTracker', jobtracker: 'Job Tracker', yearinpixels: 'YearInPixels' };
+  dailymind: 'DailyMind', streak: 'Streaks', camino: 'CaminoTracker', migralog: 'KopfschmerzTracker', jobtracker: 'Job Tracker', yearinpixels: 'YearInPixels', microtrack: 'MicroTrack' };
 const SB_USAGE_URL = 'https://supabase.com/dashboard/project/' + CORE.ref + '/settings/usage';
 const GH_BILLING_URL = 'https://github.com/settings/billing/usage';
 const sb = window.supabase ? window.supabase.createClient(CORE.url, CORE.key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }) : null;
@@ -237,7 +237,7 @@ async function loadAll() {
 function applyTheme(t, save) {
   document.documentElement.setAttribute('data-theme', t);
   $('themeBtn').textContent = t === 'dark' ? '☀️' : '🌙';
-  document.querySelector('meta[name="theme-color"]').setAttribute('content', t === 'dark' ? '#000000' : '#f4f6fb');
+  document.querySelector('meta[name="theme-color"]').setAttribute('content', t === 'dark' ? '#000000' : '#f2f2f7');
   if (save) { try { localStorage.setItem('overall-theme', t); } catch (e) {} }
 }
 applyTheme(document.documentElement.getAttribute('data-theme') || 'light', false);

@@ -64,7 +64,7 @@
   .acts { display: flex; gap: 8px; flex: none; }
   .icon-btn { position: relative; overflow: hidden; width: 36px; height: 36px; border: 0; border-radius: 50%; background: var(--card); color: var(--ink); box-shadow: var(--shadow);
     display: inline-grid; place-items: center; padding: 0; transition: background .15s; }
-  .icon-btn:hover { background: var(--hover); }
+  @media (hover: hover) and (pointer: fine) { .icon-btn:hover { background: var(--hover); } }
   .icon-btn .ic { width: 18px; height: 18px; }
   #profileBtn img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
   @media (max-width: 420px) { h1 { font-size: 20px; } }
@@ -76,7 +76,8 @@
   /* Einklappbare Bereiche: Überschrift ist ein Knopf, kleiner Pfeil daneben */
   .fold { border: 0; background: none; padding: 0; margin: 0; font: inherit; color: inherit; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; border-radius: 6px; }
   .fold .chev { width: 14px; height: 14px; color: var(--mute); opacity: .55; transition: transform .2s ease-out, opacity .15s; }
-  .fold:hover .chev, .fold:focus-visible .chev { opacity: 1; }
+  .fold:focus-visible .chev { opacity: 1; }
+  @media (hover: hover) and (pointer: fine) { .fold:hover .chev { opacity: 1; } }
   .collapsed .fold .chev { transform: rotate(-90deg); }
   .group.collapsed > :not(.group-head) { display: none; }
   .group.collapsed .group-head { margin-bottom: 0; }
@@ -84,7 +85,7 @@
   .count { font-family: var(--mono); font-size: 12px; color: var(--mute); font-variant-numeric: tabular-nums; }
   /* Ein Supabase-Status für alle Login-Apps (alle nutzen dasselbe Projekt): grau = wird geprüft/offline, grün = erreichbar, rot = pausiert */
   .live { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--mute); text-decoration: none; border-radius: 6px; }
-  .live:hover { color: var(--ink); }
+  @media (hover: hover) and (pointer: fine) { .live:hover { color: var(--ink); } }
   .live i { width: 6px; height: 6px; border-radius: 50%; background: var(--mute); }
   .live.ok i { background: var(--ok); }
   .live.bad { color: var(--danger); }
@@ -92,7 +93,7 @@
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
   @media (min-width: 980px) { .grid { grid-template-columns: repeat(3, 1fr); } }
   .tile { display: flex; flex-direction: column; background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); min-width: 0; transition: background .15s; }
-  .tile:has(.main:hover) { background: color-mix(in srgb, var(--card) 70%, var(--hover)); }
+  @media (hover: hover) and (pointer: fine) { .tile:has(.main:hover) { background: color-mix(in srgb, var(--card) 70%, var(--hover)); } }
   .tile .main { flex: 1; display: flex; gap: 12px; align-items: center; padding: 16px 16px 12px; color: inherit; text-decoration: none; min-width: 0; border-radius: var(--radius) var(--radius) 0 0; }
   .tile .main:active { opacity: .7; }
   .ico { position: relative; overflow: hidden; flex: 0 0 44px; width: 44px; height: 44px; border-radius: 10px; display: grid; place-items: center; font-size: 22px; }
@@ -108,14 +109,14 @@
   /* Kleine Knöpfe: Stern / GitHub (leerer Stern erst beim Drüberfahren, gesetzter bleibt sichtbar) */
   .mini { position: relative; flex: none; width: 28px; height: 28px; border-radius: 8px; border: 0; padding: 0; background: none; color: var(--mute);
     display: inline-grid; place-items: center; text-decoration: none; transition: background .15s, color .15s; }
-  .mini:hover { background: var(--well); color: var(--ink); }
+  @media (hover: hover) and (pointer: fine) { .mini:hover { background: var(--well); color: var(--ink); } }
   .mini svg { width: 15px; height: 15px; }
   .mini.fav.on { color: var(--ink); }
   .mini.fav.on svg { fill: currentColor; }
   @media (hover: hover) { .mini.fav:not(.on) { opacity: 0; transition: opacity .15s; } .tile:hover .mini.fav, .mini.fav:focus-visible { opacity: 1; } }
   /* Anordnen: Textknopf im Gruppenkopf, Griff an der Kachel; Links sind im Sortiermodus aus */
   .group-head .arrange { margin-left: auto; border: 0; background: none; padding: 2px 6px; border-radius: 6px; font-size: 12px; font-weight: 500; color: var(--mute); }
-  .group-head .arrange:hover { background: var(--card); }
+  @media (hover: hover) and (pointer: fine) { .group-head .arrange:hover { background: var(--card); } }
   .group-head .arrange[aria-pressed="true"] { font-weight: 600; color: var(--ink); }
   .arrange + .live { margin-left: 12px; }
   .mini.grip { cursor: grab; touch-action: none; color: var(--ink); }
@@ -133,10 +134,10 @@
   .box { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px 12px 12px; }
   .quick { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 4px; }
   .quick a, .quick button { border: 0; background: none; font: inherit; display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 6px 2px 8px; border-radius: var(--radius-s); color: var(--text); text-decoration: none; min-width: 0; transition: background .15s; }
-  .quick a:hover, .quick button:hover { background: var(--well); }
+  @media (hover: hover) and (pointer: fine) { .quick a:hover, .quick button:hover { background: var(--well); } }
   .quick a:active, .quick button:active { opacity: .7; }
   .quick .qi { width: 48px; height: 48px; border-radius: 12px; background: var(--well); display: grid; place-items: center; color: var(--ink); }
-  .quick a:hover .qi, .quick button:hover .qi { background: var(--card); }
+  @media (hover: hover) and (pointer: fine) { .quick a:hover .qi, .quick button:hover .qi { background: var(--card); } }
   .quick .qi .ic { width: 26px; height: 26px; fill: none; }
   .tool-out { margin: 6px 6px 2px; font-size: 13px; color: var(--text); font-variant-numeric: tabular-nums; }
   .quick svg { width: 26px; height: 26px; fill: currentColor; }
@@ -223,7 +224,7 @@
   .search-dlg input::-webkit-search-cancel-button { display: none; }
   .search-dlg .results { overflow-y: auto; padding: 6px; }
   .search-dlg .hit { display: flex; gap: 12px; align-items: center; padding: 7px 8px; border-radius: 10px; color: inherit; text-decoration: none; }
-  .search-dlg .hit:hover { background: var(--well); }
+  @media (hover: hover) and (pointer: fine) { .search-dlg .hit:hover { background: var(--well); } }
   .search-dlg .hit.sel { background: var(--p1-soft); }
   .search-dlg .hit .ico { flex-basis: 34px; width: 34px; height: 34px; border-radius: 8px; font-size: 18px; }
   .search-dlg .hit .ico svg { width: 20px; height: 20px; }
@@ -245,7 +246,7 @@
   .gate-card input { width: 100%; padding: 10px 12px; font-size: 16px; border: 0; border-radius: 10px; background: var(--well); color: var(--ink); }
   .gate-card input:focus { outline: 2px solid var(--p1); outline-offset: 0; }
   .btn { width: 100%; min-height: 44px; padding: 10px 16px; font-size: 15px; font-weight: 600; border: 0; border-radius: 12px; background: var(--p1); color: var(--on-p1); }
-  .btn:hover { filter: brightness(1.06); }
+  @media (hover: hover) and (pointer: fine) { .btn:hover { filter: brightness(1.06); } }
   .btn:disabled { opacity: .5; cursor: default; }
   .btn.ghost { background: var(--well); color: var(--ink); }
   .link { display: inline-block; margin-top: 12px; padding: 4px 0; border: 0; background: none; font-size: 13px; font-weight: 600; color: var(--p1); }
@@ -274,7 +275,8 @@
   .pm-item { display: flex; width: 100%; align-items: center; gap: 10px; min-height: 40px; padding: 8px 10px; border: 0; border-radius: 8px;
     background: none; color: var(--ink); font-size: 14px; font-weight: 500; text-align: left; text-decoration: none; }
   .pm-item .ic { width: 18px; height: 18px; color: var(--mute); flex: none; }
-  .pm-item:hover, .pm-item:focus-visible { background: var(--hover); outline: none; }
+  .pm-item:focus-visible { background: var(--hover); outline: none; }
+  @media (hover: hover) and (pointer: fine) { .pm-item:hover { background: var(--hover); } }
   .pm-item small { margin-left: auto; font-size: 11px; color: var(--mute); white-space: nowrap; }
   .pm-item.danger, .pm-item.danger .ic { color: var(--danger); }
   .pm-sep { height: 1px; margin: 4px 6px; background: var(--sep); }
@@ -313,6 +315,8 @@
     .fold, .live, .foot .streak-chip { position: relative; }
     .fold::after, .live::after, .foot .streak-chip::before { content: ""; position: absolute; inset: -12px -4px; }
     .live::after { inset: -14px -4px -15px; } .foot .streak-chip::before { inset: -8px -2px; }
+    .pm-item { min-height: 44px; } .search-dlg input, #loginForm input { min-height: 44px; }
+    #resetBtn { position: relative; } #resetBtn::after { content: ""; position: absolute; inset: -9px -4px; }
   }
   /* Dialoge: einheitlicher Hintergrund (--scrim), kurz einblenden; Listen scrollen nicht in die Seite durch */
   dialog::backdrop { background: var(--scrim); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }

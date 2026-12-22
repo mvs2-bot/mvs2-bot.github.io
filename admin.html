@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>mvs2 · Admin-Einstellungen</title>
-<meta name="theme-color" content="#f4f6fb">
+<meta name="theme-color" content="#f2f2f7">
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" sizes="180x180">
@@ -30,7 +30,7 @@
   .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
   .btn.small, .btn.ghost.small { padding: 6px 12px; font-size: .84rem; }
   .btn.danger { background: var(--card); color: #dc2626; border: 1.5px solid var(--border); }
-  .btn.danger:hover { border-color: #dc2626; }
+  @media (hover: hover) and (pointer: fine) { .btn.danger:hover { border-color: var(--danger); } }
 
   .list { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
   .item { border-radius: 14px; padding: 12px 14px; background: var(--well); }
@@ -219,6 +219,8 @@ function errText(e) {
   return m;
 }
 const fmtDate = iso => iso ? new Date(iso).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '–';
+// Heutiges Datum in Ortszeit (toISOString wäre UTC und bis 1 bzw. 2 Uhr noch „gestern“)
+const todayIso = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
 const initials = s => (String(s || '?').trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2) || '?').toUpperCase();
 const ROLE_LABEL = { admin: 'Admin', member: 'Mitglied', traveler: 'Mitreisend', guest: 'Gast' };
 
@@ -327,7 +329,7 @@ $('backLink').href = from.url;
 function applyTheme(t, save) {
   document.documentElement.setAttribute('data-theme', t);
   $('themeBtn').textContent = t === 'dark' ? '☀️' : '🌙';
-  document.querySelector('meta[name="theme-color"]').setAttribute('content', t === 'dark' ? '#000000' : '#f4f6fb');
+  document.querySelector('meta[name="theme-color"]').setAttribute('content', t === 'dark' ? '#000000' : '#f2f2f7');
   if (save) { try { localStorage.setItem('overall-theme', t); } catch (e) {} }
 }
 applyTheme(document.documentElement.getAttribute('data-theme') || 'light', false);
@@ -560,7 +562,7 @@ async function travelbaseAdmin(box) {
   const name = u => u ? (u.display_name || u.email) : 'Unbekanntes Konto';
   const fmt = t => [t.start_date, t.end_date].filter(Boolean).map(fmtDate).join(' – ');
   const roleOrder = { admin: 0, member: 1, traveler: 2, guest: 3 };
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayIso();
   const past = t => !!t.start_date && (t.end_date || t.start_date) < today;
   // Kommende/offene zuerst (nach Start), danach vergangene (neueste zuerst)
   const trips = d.trips.slice().sort((a, b) => past(a) - past(b) || (past(a) ? (b.start_date || '').localeCompare(a.start_date || '') : (a.start_date || '9').localeCompare(b.start_date || '9')));
@@ -696,7 +698,7 @@ function genPassword() {
 async function questlogAdmin(box, ctx) {
   const open = new Set([...box.querySelectorAll('details.item[open]')].map(d => d.dataset.id));
   const res = await fn('gamemaster', 'list');
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayIso();
   box.innerHTML = `
     <form class="add" data-ql-create style="margin-top:0;padding-top:0;border-top:0">
       <label style="flex:1 1 200px">E-Mail<input type="email" name="email" required autocomplete="off"></label>

@@ -19,13 +19,13 @@ header { position: sticky; top: 0; z-index: 10; padding-top: env(safe-area-inset
 .icon-btn, .back { border: 0; background: var(--card); color: var(--ink); box-shadow: var(--shadow); font: inherit; cursor: pointer; text-decoration: none; transition: background .15s; }
 .icon-btn { width: 36px; height: 36px; border-radius: 50%; padding: 0; display: inline-grid; place-items: center; font-size: 16px; line-height: 1; }
 .back { border-radius: 999px; padding: 8px 14px; font-size: 13px; font-weight: 600; color: var(--p1); white-space: nowrap; }
-.icon-btn:hover, .back:hover { background: var(--hover); }
+@media (hover: hover) and (pointer: fine) { .icon-btn:hover, .back:hover { background: var(--hover); } }
 
 h1 { margin: 20px 0 2px; font-size: 22px; font-weight: 700; letter-spacing: -.02em; color: var(--ink); line-height: 1.15; }
 .lead { margin: 0 0 6px; font-size: 13px; color: var(--mute); }
 .jump { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 4px; }
 .jump a { padding: 6px 13px; border-radius: 999px; color: var(--text); text-decoration: none; font-size: 13px; font-weight: 500; background: var(--card); box-shadow: var(--shadow); }
-.jump a:hover { background: var(--hover); }
+@media (hover: hover) and (pointer: fine) { .jump a:hover { background: var(--hover); } }
 
 .group { margin-top: 24px; scroll-margin-top: 70px; }
 .group-head { display: flex; align-items: baseline; justify-content: space-between; gap: 6px 12px; flex-wrap: wrap; margin: 0 4px 8px; }
@@ -61,9 +61,9 @@ input[type=time]:disabled { opacity: .5; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chip { font-size: 12px; font-weight: 500; padding: 4px 10px; border-radius: 999px; background: var(--well); }
 .btn { align-self: flex-start; min-height: 40px; background: var(--p1); color: var(--on-p1); border: 0; border-radius: 10px; padding: 9px 16px; font: inherit; font-weight: 600; font-size: 14px; cursor: pointer; }
-.btn:hover { filter: brightness(1.06); }
+@media (hover: hover) and (pointer: fine) { .btn:hover { filter: brightness(1.06); } }
 .btn.ghost { background: var(--well); color: var(--ink); }
-.btn.ghost:hover { background: var(--hover); filter: none; }
+@media (hover: hover) and (pointer: fine) { .btn.ghost:hover { background: var(--hover); filter: none; } }
 .btn:disabled { opacity: .5; cursor: wait; }
 .msg { font-size: 13px; font-weight: 500; border-radius: 10px; padding: 8px 12px; margin-top: 12px; background: var(--danger-soft); color: var(--danger); }
 .msg.ok { background: var(--ok-soft); color: var(--ok); }
@@ -92,7 +92,7 @@ body.settings-page .wrap, body.settings-page .bar { max-width: 1040px; }
 .snav-group + .snav-group { margin-top: 18px; }
 .snav-title { margin: 0 10px 6px; font-size: 12px; font-weight: 600; color: var(--mute); }
 .snav a { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 6px 10px; border-radius: 10px; color: var(--ink); text-decoration: none; font-size: 14px; font-weight: 500; }
-.snav a:hover { background: var(--hover); }
+@media (hover: hover) and (pointer: fine) { .snav a:hover { background: var(--hover); } }
 /* Hervorgehobener Eintrag (Dashboard): eigene Karte, steht vor den anderen Apps */
 .snav a.feature { background: var(--card); box-shadow: var(--shadow); margin-bottom: 8px; }
 .snav a.feature small { margin-left: auto; font-size: 11px; font-weight: 600; color: var(--mute); }
@@ -132,7 +132,8 @@ body.settings-page .wrap, body.settings-page .bar { max-width: 1040px; }
 .toggles .switch, .toggles .switch + .switch { border-top: 0; border-bottom: 1px solid var(--sep); }
 .toggles .switch b small { display: inline; }
 /* Pfeile für die Reihenfolge (Apps im Dashboard) */
-.switch .ord { display: flex; gap: 4px; margin-left: auto; padding-left: 4px; cursor: default; }
+.switch .ord { display: flex; gap: 4px; margin-left: auto; padding-left: 4px; flex: none; cursor: default; }
+.switch > span:has(> .ord) > span:not(.ti):not(.qi):not(.ord) { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
 .switch .ord button { -webkit-appearance: none; appearance: none; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: var(--well); color: var(--ink); display: grid; place-items: center; cursor: pointer; touch-action: manipulation; }
 .switch .ord button[aria-disabled] { opacity: .3; cursor: default; }
 
@@ -186,7 +187,10 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 /* Trefferflächen am Handy (Fitts) */
 @media (pointer: coarse) {
   .icon-btn { width: 44px; height: 44px; } .seg button, .btn, .btn.small, .snav a { min-height: 44px; } .switch .ord button { width: 44px; height: 44px; }
-  details.card > summary { min-height: 44px; }
+  details.card > summary, details > summary { min-height: 44px; }
+  input:not([type=checkbox]):not([type=radio]), select { min-height: 44px; } .btn.small { min-width: 44px; }
+  /* Pfeile (44 px) + Schalter brauchen mehr Spaltenbreite, sonst überdecken sie sich am iPad */
+  .toggles:has(.ord) { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
   .bar .home, .back { position: relative; } .bar .home::after, .back::after { content: ""; position: absolute; inset: -7px -2px; }
 }
 /* Dialoge: einheitlicher Hintergrund (--scrim aus tokens.css), kurz einblenden; Listen scrollen nicht in die Seite durch */

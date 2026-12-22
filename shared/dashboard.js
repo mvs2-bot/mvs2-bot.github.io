@@ -578,7 +578,9 @@ const gate = (() => {
 
   async function logout() {
     remember(null);
-    if (sb) await sb.auth.signOut().catch(() => {});
+    // Offline schlägt signOut fehl und die Sitzung bliebe; dann nur lokal abmelden
+    if (sb) { const r = await sb.auth.signOut().catch(e => ({ error: e }));
+      if (r && r.error) await sb.auth.signOut({ scope: 'local' }).catch(() => {}); }
     document.body.classList.remove('signed-in');
     profileMenu.refresh(null);
     show('loginForm'); msg('');
@@ -732,6 +734,8 @@ function outside(dlg, e) {
     if (e.key === 'ArrowDown' && hits.length) { sel = (sel + 1) % hits.length; update(); e.preventDefault(); }
     else if (e.key === 'ArrowUp' && hits.length) { sel = (sel - 1 + hits.length) % hits.length; update(); e.preventDefault(); }
     else if (e.key === 'Enter' && hits[sel]) { location.href = hits[sel].url; e.preventDefault(); }
+    // Esc im Suchfeld leert sonst nur den Text (type=search) und das Fenster bleibt offen
+    else if (e.key === 'Escape') { e.preventDefault(); dlg.close(); }
   });
   // Klick auf den abgedunkelten Hintergrund schließt das Fenster
   dlg.addEventListener('click', e => { if (outside(dlg, e)) dlg.close(); });

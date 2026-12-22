@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>mvs2 · Kontoeinstellungen</title>
-<meta name="theme-color" content="#f4f6fb">
+<meta name="theme-color" content="#f2f2f7">
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" sizes="180x180">
@@ -133,7 +133,7 @@ $('backLink').href = from.url;
 function applyTheme(t, save) {
   document.documentElement.setAttribute('data-theme', t);
   $('themeBtn').textContent = t === 'dark' ? '☀️' : '🌙';
-  document.querySelector('meta[name="theme-color"]').setAttribute('content', t === 'dark' ? '#000000' : '#f4f6fb');
+  document.querySelector('meta[name="theme-color"]').setAttribute('content', t === 'dark' ? '#000000' : '#f2f2f7');
   document.querySelectorAll('[data-theme-set]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.themeSet === t)));
   if (save) { try { localStorage.setItem('overall-theme', t); } catch (e) {} }
 }
@@ -666,7 +666,9 @@ $('loginForm').addEventListener('submit', async e => {
 });
 document.querySelectorAll('[data-logout]').forEach(b => b.addEventListener('click', async () => {
   try { localStorage.removeItem('dash-access'); } catch (e) {}
-  await sb.auth.signOut().catch(() => {});
+  // Offline schlägt signOut fehl und die Sitzung bliebe; dann nur lokal abmelden
+  { const r = await sb.auth.signOut().catch(e => ({ error: e }));
+    if (r && r.error) await sb.auth.signOut({ scope: 'local' }).catch(() => {}); }
   location.href = from.url;
 }));
 if (sb) sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT') { shown = null; setTimeout(start, 0); } });
