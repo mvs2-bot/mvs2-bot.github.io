@@ -1,4 +1,4 @@
-// Mini-Tools des Dashboards (Sonne, Münze, Würfel, Wetter, Timer, Stoppuhr, Urlaub, Mond). Lädt mit defer.
+// Mini-Tools des Dashboards (Sonne, Münze, Würfel, Wetter, Timer, Stoppuhr, Urlaub, Mond). Lädt mit defer nach today.js und dashboard.js.
 
 /* ---------------- Mini-Tools: Sonnenauf-/-untergang ----------------
    Lokal berechnet (Sonnenstand-Formel wie suncalc), keine API nötig. Standort per Browser-GPS. */
@@ -38,48 +38,63 @@ function sunTimes(date, lat, lng) {
   $('coinBtn').addEventListener('click', () => show(`Münze: ${rnd(2) ? 'Kopf' : 'Zahl'}`));
   $('diceBtn').addEventListener('click', () => { const n = rnd(6); show(`Würfel: ${'⚀⚁⚂⚃⚄⚅'[n]} ${n + 1}`); });
 
-  // Wetter: Open-Meteo, kostenlos und ohne API-Key
-  const WX = { 0: 'klar', 1: 'überwiegend klar', 2: 'teils bewölkt', 3: 'bedeckt', 45: 'Nebel', 48: 'Reifnebel', 51: 'leichter Niesel', 53: 'Niesel', 55: 'starker Niesel',
-    56: 'gefrierender Niesel', 57: 'gefrierender Niesel', 61: 'leichter Regen', 63: 'Regen', 65: 'starker Regen', 66: 'gefrierender Regen', 67: 'gefrierender Regen',
-    71: 'leichter Schnee', 73: 'Schnee', 75: 'starker Schnee', 77: 'Schneegriesel', 80: 'Regenschauer', 81: 'Regenschauer', 82: 'heftige Schauer',
-    85: 'Schneeschauer', 86: 'Schneeschauer', 95: 'Gewitter', 96: 'Gewitter mit Hagel', 99: 'Gewitter mit Hagel' };
-  $('wxBtn').addEventListener('click', () => getPos(async (lat, lng) => {
-    show('Wetter wird geladen …');
-    try {
-      const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(3)}&longitude=${lng.toFixed(3)}&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,precipitation&timezone=auto`);
-      if (!r.ok) throw 0;
-      const c = (await r.json()).current, n = v => Math.round(v), dez = v => Number(v).toLocaleString('de-DE', { maximumFractionDigits: 1 });
-      show(`${n(c.temperature_2m)} °C (gefühlt ${n(c.apparent_temperature)} °C) · ${WX[c.weather_code] || '–'} · Wind ${n(c.wind_speed_10m)} km/h · Niederschlag ${dez(c.precipitation)} mm`);
-    } catch (e) { show('Wetter nicht abrufbar (offline?).'); }
-  }));
+  $('wxBtn').addEventListener('click', () => Today.openWeather()); // Wetter: shared/today.js
 
-  // Timer und Stoppuhr teilen sich eine Zeile; es läuft immer nur eins
-  let tick = null, mode = '';
-  const stop = () => { clearInterval(tick); tick = null; mode = ''; };
-  const fmt = ms => { const s = Math.floor(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+  /* Timer und Stoppuhr teilen sich eine Zeile; es läuft immer nur eins. Beginn bzw. Ende stehen in localStorage 'dash-clock',
+     so laufen sie weiter, wenn man eine App öffnet oder neu lädt. Der Tab-Titel zeigt die Restzeit. */
+  const CLOCK_KEY = 'dash-clock', TITLE = document.title, dlg = $('timerDlg');
+  let tick = null, state = null, audio = null; // state: { mode: 'timer' | 'sw', at }
+  const fmt = ms => { const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60;
+    return (h ? `${h}:${String(m).padStart(2, '0')}` : m) + ':' + String(s % 60).padStart(2, '0'); };
   const line = t => { clk.textContent = t; clk.hidden = false; };
+  function setClock(st) {
+    clearInterval(tick); tick = null; state = st; document.title = TITLE;
+    try { st ? localStorage.setItem(CLOCK_KEY, JSON.stringify(st)) : localStorage.removeItem(CLOCK_KEY); } catch (e) {}
+    if (!st) return;
+    run(); if (state) tick = setInterval(run, st.mode === 'sw' ? 100 : 250);
+  }
+  function run() {
+    if (state.mode === 'sw') { const ms = Date.now() - state.at; return line(`Stoppuhr: ${fmt(ms)},${Math.floor(ms % 1000 / 100)} (nochmal tippen = stoppen)`); }
+    const left = state.at - Date.now();
+    if (left > 0) { document.title = `${fmt(left + 999)} · Timer`; return line(`Timer: ${fmt(left + 999)} (nochmal tippen = abbrechen)`); }
+    const at = state.at;
+    setClock(null);
+    const text = -left < 5000 ? 'Timer abgelaufen!' : `Timer ist um ${hm(new Date(at))} abgelaufen.`;
+    line(text); toast(text);
+    if (-left < 5000) ring();
+  }
+  function ring() {
+    if (navigator.vibrate) navigator.vibrate([300, 150, 300, 150, 300]);
+    if (!audio) return;
+    [0, .5, 1].forEach(d => {
+      const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + d;
+      o.frequency.value = 880; o.connect(g); g.connect(audio.destination);
+      g.gain.setValueAtTime(.4, t); g.gain.exponentialRampToValueAtTime(.001, t + .4);
+      o.start(t); o.stop(t + .4);
+    });
+  }
+  function startTimer(min) {
+    if (!(min > 0 && min <= 1440)) return $('timerMin').focus();
+    // Ton nur nach einem Antippen erlaubt: Kontext jetzt anlegen, geklingelt wird am Ende
+    try { audio = audio || new AudioContext(); audio.resume(); } catch (e) {}
+    dlg.close();
+    setClock({ mode: 'timer', at: Date.now() + min * 6e4 });
+  }
   $('timerBtn').addEventListener('click', () => {
-    if (mode === 'timer') { stop(); return line('Timer abgebrochen.'); }
-    const m = parseFloat(String(prompt('Timer – wie viele Minuten?', '5') || '').replace(',', '.'));
-    if (!(m > 0)) return;
-    stop(); mode = 'timer';
-    const end = Date.now() + m * 6e4;
-    const run = () => {
-      const left = end - Date.now();
-      if (left > 0) return line(`Timer: ${fmt(left + 999)} (nochmal tippen = abbrechen)`);
-      stop(); line('Timer abgelaufen!');
-      if (navigator.vibrate) navigator.vibrate([300, 150, 300, 150, 300]);
-      try { const a = new AudioContext(), o = a.createOscillator(); o.connect(a.destination); o.frequency.value = 880; o.start(); o.stop(a.currentTime + 0.8); } catch (e) {}
-    };
-    run(); tick = setInterval(run, 250);
+    if (state && state.mode === 'timer') { setClock(null); return line('Timer abgebrochen.'); }
+    dlg.showModal();
   });
+  dlg.addEventListener('click', e => {
+    const b = e.target.closest('[data-min]');
+    if (b) startTimer(+b.dataset.min);
+    else if (outside(dlg, e) || e.target.closest('[data-close]')) dlg.close();
+  });
+  $('timerForm').addEventListener('submit', e => { e.preventDefault(); startTimer(parseFloat($('timerMin').value.replace(',', '.'))); });
   $('swBtn').addEventListener('click', () => {
-    if (mode === 'sw') { const t = clk.textContent.replace(/ \(.*/, ''); stop(); return line(`${t} – gestoppt`); }
-    stop(); mode = 'sw';
-    const start = Date.now();
-    const run = () => { const ms = Date.now() - start; line(`Stoppuhr: ${fmt(ms)},${Math.floor(ms % 1000 / 100)} (nochmal tippen = stoppen)`); };
-    run(); tick = setInterval(run, 100);
+    if (state && state.mode === 'sw') { const ms = Date.now() - state.at; setClock(null); return line(`Stoppuhr: ${fmt(ms)},${Math.floor(ms % 1000 / 100)} – gestoppt`); }
+    setClock({ mode: 'sw', at: Date.now() });
   });
+  try { const st = JSON.parse(localStorage.getItem(CLOCK_KEY)); if (st && st.at > 0) setClock(st); } catch (e) {}
 
   // Mondphase: Alter seit Referenz-Neumond 06.01.2000 18:14 UTC, synodischer Monat 29,53 Tage (Genauigkeit ca. ±1 Tag)
   $('moonBtn').addEventListener('click', () => {
@@ -90,14 +105,10 @@ function sunTimes(date, lat, lng) {
     show(`Mond: ${names[Math.round(age / P * 8) % 8]} · ${light} % beleuchtet · nächster Vollmond ${inTagen(Math.round(toFull))} · Neumond ${inTagen(Math.round(toNew))}`);
   });
 
-  // Reisen 2027 – Termine hier pflegen
-  const TRIPS = [{ name: 'Thailand & Sri Lanka', start: '2027-01-01', end: '2027-02-23' }, { name: 'Südamerika', start: '2027-03-15', end: '2027-05-28' }];
+  // Urlaub: kommende feste Reisen aus TravelBase (shared/today.js)
   $('tripBtn').addEventListener('click', () => {
-    const today = new Date(); today.setHours(0, 0, 0, 0);
-    const days = d => Math.round((new Date(d + 'T00:00') - today) / 864e5);
-    show(TRIPS.map(t => {
-      const a = days(t.start), b = days(t.end);
-      return `${t.name}: ${a > 0 ? (a === 1 ? 'morgen' : `noch ${a} Tage`) : b >= 0 ? `läuft (Tag ${1 - a})` : 'vorbei'}`;
-    }).join(' · '));
+    const list = Today.trips().slice(0, 4);
+    if (!list.length) return show('Keine kommende Reise in TravelBase.');
+    show(list.map(t => { const n = Today.daysTo(t.start); return `${t.title}: ${n > 0 ? inTagen(n) : `läuft (Tag ${1 - n})`}`; }).join(' · '));
   });
 })();

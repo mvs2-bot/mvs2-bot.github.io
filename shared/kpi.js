@@ -6,6 +6,7 @@
      <span class="kpi" data-kpi="<app-id>" hidden></span>   Platzhalter an der Kachel (projects.js: kpi: true)
      Kpi.paint(uid)        Werte aus Speicher/Cache in alle [data-kpi] schreiben (nach jedem Rendern)
      Kpi.load(sb, uid)     frisch vom Server holen, speichern, anzeigen
+     Kpi.today(uid)        Rohwerte, aber nur wenn sie von heute sind (Bereich „Heute“), sonst null
    Neue Kennzahl: Feld im RPC ergänzen und hier in FORMAT eine Zeile { text, title } anlegen. */
 (function () {
     const TZ = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) { return null; } })();
@@ -30,6 +31,7 @@
 
     let data = null, dataUid = null;
     const key = uid => 'kpi:' + uid;
+    const dayKey = () => new Date().toDateString();
     function get(uid) {
         if (uid && dataUid !== uid) {
             try { data = JSON.parse(localStorage.getItem(key(uid))); } catch (e) { data = null; }
@@ -56,12 +58,14 @@
         try {
             const { data: res, error } = await sb.rpc('overall_tile_kpis', { p_tz: TZ });
             if (error) throw error;
-            data = res || {};
+            data = { ...(res || {}), _day: dayKey() };
             dataUid = uid;
             try { localStorage.setItem(key(uid), JSON.stringify(data)); } catch (e) {}
             paint(uid);
         } catch (e) { if (navigator.onLine) console.warn('KPI', e); }
     }
 
-    window.Kpi = { paint, load };
+    const today = uid => { const d = get(uid); return d && d._day === dayKey() ? d : null; };
+
+    window.Kpi = { paint, load, today };
 })();

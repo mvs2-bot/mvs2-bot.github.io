@@ -12,6 +12,7 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" sizes="180x180">
 <link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://syaonnedmidaipwjjmio.supabase.co" crossorigin>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" defer></script>
 <script src="shared/overall-account.js" defer></script>
 <script src="shared/streak.js" defer></script>
@@ -51,6 +52,14 @@
   .ic { width: 1.25em; height: 1.25em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   .wrap { max-width: 760px; margin: 0 auto; padding: 0 max(16px, env(safe-area-inset-right, 0px)) calc(32px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
   @media (min-width: 980px) { .wrap { max-width: 1080px; } }
+  @media (min-width: 1280px) { .wrap { max-width: 1280px; } }
+  /* QHD: Schnellzugriff und Mini-Tools als Spalte rechts (nur wenn dort etwas sichtbar ist) */
+  @media (min-width: 1600px) {
+    .wrap { max-width: 1600px; }
+    main.wrap:has(.rail > section:not([hidden])) { display: grid; grid-template-columns: minmax(0, 1fr) 340px; column-gap: 32px; align-items: start; }
+    main.wrap > .offline-note, main.wrap > footer { grid-column: 1 / -1; }
+    .rail { position: sticky; top: 76px; }
+  }
 
   /* Kopf: klein, ruhig, Systemmaterial beim Scrollen */
   header { position: sticky; top: 0; z-index: 20; padding-top: env(safe-area-inset-top, 0px);
@@ -61,6 +70,7 @@
   h1 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -.02em; color: var(--ink); line-height: 1.15; text-wrap: balance; }
   .sub { font-size: 12px; font-weight: 500; color: var(--mute); font-variant-numeric: tabular-nums; text-wrap: balance; }
   .sub time { display: block; }
+  @media (min-width: 768px) { .sub time { display: inline; } .sub time::before { content: " · "; } }
   .acts { display: flex; gap: 8px; flex: none; }
   .icon-btn { position: relative; overflow: hidden; width: 36px; height: 36px; border: 0; border-radius: 50%; background: var(--card); color: var(--ink); box-shadow: var(--shadow);
     display: inline-grid; place-items: center; padding: 0; transition: background .15s; }
@@ -70,7 +80,8 @@
   @media (max-width: 420px) { h1 { font-size: 20px; } }
 
   /* Gruppen und Projektkarten */
-  .group { margin-top: 32px; }
+  .group { margin-top: 28px; }
+  .rail > .group:first-child, #todaySec { margin-top: 20px; }
   .group-head { display: flex; align-items: baseline; gap: 8px; margin: 0 4px 12px; }
   h2 { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: -.01em; color: var(--ink); display: flex; align-items: center; gap: 6px; }
   /* Einklappbare Bereiche: Überschrift ist ein Knopf, kleiner Pfeil daneben */
@@ -92,6 +103,7 @@
   .live.bad i { background: var(--danger); }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
   @media (min-width: 980px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+  @media (min-width: 1280px) { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
   .tile { display: flex; flex-direction: column; background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); min-width: 0; transition: background .15s; }
   @media (hover: hover) and (pointer: fine) { .tile:has(.main:hover) { background: color-mix(in srgb, var(--card) 70%, var(--hover)); } }
   .tile .main { flex: 1; display: flex; gap: 12px; align-items: center; padding: 16px 16px 12px; color: inherit; text-decoration: none; min-width: 0; border-radius: var(--radius) var(--radius) 0 0; }
@@ -104,8 +116,9 @@
   .tile .name { display: block; font-size: 15px; font-weight: 500; color: var(--ink); line-height: 1.3; }
   .tile .desc { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 12px; color: var(--mute); margin-top: 2px; }
   .tile .chev { color: var(--mute); opacity: .55; width: 16px; height: 16px; }
-  .tile .foot { display: flex; align-items: center; gap: 4px; margin: 0 16px; padding: 8px 0 12px; border-top: 1px solid var(--sep); }
-  .tile .meta { flex: 1; min-width: 0; font-family: var(--mono); font-size: 11px; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+  .tile .foot { container: foot / inline-size; display: flex; align-items: center; gap: 4px; margin: 0 16px; padding: 8px 0 12px; border-top: 1px solid var(--sep); }
+  .tile .meta { flex: 1; min-width: 0; font-size: 12px; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+  @container foot (max-width: 300px) { .tile .meta .pre { display: none; } }
   /* Kleine Knöpfe: Stern / GitHub (leerer Stern erst beim Drüberfahren, gesetzter bleibt sichtbar) */
   .mini { position: relative; flex: none; width: 28px; height: 28px; border-radius: 8px; border: 0; padding: 0; background: none; color: var(--mute);
     display: inline-grid; place-items: center; text-decoration: none; transition: background .15s, color .15s; }
@@ -121,7 +134,8 @@
   .arrange + .live { margin-left: 12px; }
   .mini.grip { cursor: grab; touch-action: none; color: var(--ink); }
   .arranging .grid[data-sortable] .main { pointer-events: none; }
-  .arranging .grid[data-sortable] .mini.fav { display: none; }
+  .arranging .grid[data-sortable] .main .chev, .arranging .foot .kpi, .arranging .foot .streak-chip { display: none; }
+  .arranging .mini.fav:not(.on) { opacity: 1; }
   .tile.dragging { opacity: .55; }
   .tile.dragging .grip { cursor: grabbing; }
   /* Streak an der Kachel (shared/streak.css), so hoch wie die runden Knöpfe */
@@ -129,6 +143,19 @@
   .foot .streak-chip .ic { width: 16px; height: 16px; }
   /* Kennzahl an der Kachel (shared/kpi.js) */
   .foot .kpi { flex: none; height: 22px; line-height: 22px; padding: 0 8px; border-radius: 999px; background: var(--well); color: var(--text); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  /* Heute: kleine Karten (shared/today.js) */
+  .today-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+  .tcard { display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 68px; padding: 12px 14px; border: 0; border-radius: var(--radius); background: var(--card); box-shadow: var(--shadow); color: inherit; text-align: left; text-decoration: none; transition: background .15s; }
+  @media (hover: hover) and (pointer: fine) { .tcard:hover { background: color-mix(in srgb, var(--card) 70%, var(--hover)); } }
+  .tcard:active { opacity: .7; }
+  .tcard .ti { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--c) 14%, var(--card)); color: var(--c); }
+  [data-theme="dark"] .tcard .ti { background: color-mix(in srgb, var(--c) 32%, var(--card)); color: color-mix(in srgb, var(--c) 45%, #fff); }
+  .tcard .ti .ic { width: 20px; height: 20px; }
+  .tcard .tt { min-width: 0; display: grid; line-height: 1.3; }
+  .tcard b { font-size: 14px; font-weight: 600; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tcard small { font-size: 12px; color: var(--mute); font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tcard small.bad { color: var(--danger); font-weight: 600; }
 
   /* Schnellzugriff: Symbole mit Namen wie auf dem Home-Bildschirm */
   .box { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px 12px 12px; }
@@ -149,12 +176,17 @@
 
   /* Handy: Apps als gruppierte Liste wie in den iOS-Einstellungen statt einzelner Karten (Icons bleiben unverändert) */
   @media (max-width: 640px) {
+    .today-grid { display: block; background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+    .tcard { position: relative; width: 100%; min-height: 60px; padding: 9px 16px; border-radius: 0; box-shadow: none; background: none; }
+    .tcard + .tcard::before { content: ""; position: absolute; top: 0; left: 64px; right: 0; border-top: 1px solid var(--sep); }
     .grid { display: block; background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
     .tile { position: relative; flex-direction: row; align-items: center; border-radius: 0; box-shadow: none; background: none; }
     .tile + .tile::before { content: ""; position: absolute; top: 0; left: 72px; right: 0; border-top: 1px solid var(--sep); }
     .tile .main { padding: 12px 0 12px 16px; border-radius: 0; }
     .tile .main > .chev, .tile .meta { display: none; }
-    .tile .foot { border: 0; margin: 0; padding: 0 12px 0 4px; }
+    .tile .foot { container-type: normal; border: 0; margin: 0; padding: 0 16px 0 8px; }
+    /* Stern und GitHub erst unter „Bearbeiten“: der Platz gehört Name und Beschreibung */
+    #sections:not(.arranging) .foot .mini { display: none; }
     .tile .desc { -webkit-line-clamp: 2; }
     /* Kennzahl schlank, damit der Untertitel Platz behält */
     .foot .kpi { height: auto; line-height: 1.3; padding: 0 2px; background: none; color: var(--mute); }
@@ -182,6 +214,7 @@
   .v-compact .tile .foot { margin: 0 12px; padding: 4px 0 6px; }
   .v-compact.v-no-foot .tile .foot { margin: 0; padding: 0 8px 0 0; }
   @media (min-width: 980px) { .v-compact .grid { grid-template-columns: repeat(4, 1fr); } }
+  @media (min-width: 1280px) { .v-compact .grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
   /* Nur Symbole (Name und Beschreibung aus): Raster wie der Schnellzugriff, auch am Handy */
   .v-icons .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; background: none; box-shadow: none; overflow: visible; border-radius: 0; }
   .v-icons .tile, .v-icons.v-no-foot .tile { flex-direction: column; align-items: stretch; border-radius: var(--radius); box-shadow: var(--shadow); background: var(--card); }
@@ -201,7 +234,7 @@
   @media (max-width: 640px) {
     .v-compact .tile .main { padding: 8px 0 8px 16px; }
     .v-compact .tile + .tile::before { left: 60px; }
-    .v-compact .tile .foot, .v-compact.v-no-foot .tile .foot { margin: 0; padding: 0 12px 0 4px; }
+    .v-compact .tile .foot, .v-compact.v-no-foot .tile .foot { margin: 0; padding: 0 16px 0 8px; }
     .v-no-foot .tile .main { padding-bottom: 12px; }
     .v-compact.v-no-foot .tile .main { padding-bottom: 8px; }
   }
@@ -223,14 +256,46 @@
   .search-dlg input::placeholder { color: var(--mute); }
   .search-dlg input::-webkit-search-cancel-button { display: none; }
   .search-dlg .results { overflow-y: auto; padding: 6px; }
-  .search-dlg .hit { display: flex; gap: 12px; align-items: center; padding: 7px 8px; border-radius: 10px; color: inherit; text-decoration: none; }
+  .search-dlg .hit { width: 100%; border: 0; background: none; text-align: left; display: flex; gap: 12px; align-items: center; padding: 7px 8px; border-radius: 10px; color: inherit; text-decoration: none; }
   @media (hover: hover) and (pointer: fine) { .search-dlg .hit:hover { background: var(--well); } }
   .search-dlg .hit.sel { background: var(--p1-soft); }
   .search-dlg .hit .ico { flex-basis: 34px; width: 34px; height: 34px; border-radius: 8px; font-size: 18px; }
   .search-dlg .hit .ico svg { width: 20px; height: 20px; }
   .search-dlg .hit .name { display: block; font-size: 14px; font-weight: 600; color: var(--ink); }
   .search-dlg .hit .desc { display: block; font-size: 12px; color: var(--mute); }
-  .search-dlg .none { font-size: 13px; color: var(--mute); padding: 12px 10px; }
+  .search-dlg .ico.plain { background: var(--well); color: var(--ink); }
+  .search-dlg .ico.plain::after { box-shadow: none; }
+  .search-dlg .ico.plain svg:not(.ic) { fill: currentColor; }
+  .search-dlg .ht { flex: 1; min-width: 0; }
+  .search-dlg .ht > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .search-dlg .kind { flex: none; font-size: 11px; color: var(--mute); }
+
+  /* Kleine Fenster: Timer und Wetter */
+  .mini-dlg { width: min(360px, calc(100vw - 32px)); max-height: calc(100dvh - 48px); overflow-y: auto; overscroll-behavior: contain; padding: 20px; border: 0; border-radius: 20px; background: var(--card); color: var(--text); box-shadow: var(--pop); }
+  .mini-dlg h2 { font-size: 17px; margin-bottom: 14px; }
+  .mini-dlg .acts2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
+  .mins { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .mins button { min-height: 52px; border: 0; border-radius: var(--radius-s); background: var(--well); color: var(--ink); font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  @media (hover: hover) and (pointer: fine) { .mins button:hover { background: var(--hover); } }
+  .mini-dlg label { display: grid; gap: 4px; margin-top: 14px; font-size: 12px; font-weight: 500; color: var(--mute); }
+  .mini-dlg input { width: 100%; min-height: 44px; padding: 10px 12px; font-size: 16px; border: 0; border-radius: 10px; background: var(--well); color: var(--ink); }
+  .wx-now { display: flex; align-items: center; gap: 14px; }
+  .wx-now > .ic { width: 44px; height: 44px; stroke-width: 1.5; color: var(--p1); }
+  .wx-now b { display: block; font-size: 28px; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; color: var(--ink); }
+  .wx-now small { font-size: 13px; color: var(--mute); }
+  .wx-more { margin: 10px 0 0; font-size: 12px; color: var(--mute); font-variant-numeric: tabular-nums; }
+  .wx-days { list-style: none; margin: 14px 0 0; padding: 0; font-size: 13px; font-variant-numeric: tabular-nums; color: var(--ink); }
+  .wx-days li { display: grid; grid-template-columns: 44px 22px 40px 34px 1fr 34px; align-items: center; gap: 6px; min-height: 40px; border-top: 1px solid var(--sep); }
+  .wx-days .wx-i { display: grid; color: var(--mute); } .wx-days .wx-i .ic { width: 20px; height: 20px; }
+  .wx-days .wx-r { font-size: 12px; color: var(--mute); }
+  .wx-days li > span:nth-child(4), .wx-days li > span:last-child { text-align: right; }
+  .wx-days li > i { position: relative; height: 4px; border-radius: 2px; background: var(--well); }
+  .wx-days li > i > i { position: absolute; inset-block: 0; border-radius: 2px; background: var(--p1); }
+
+  /* Kurze Meldung (toast() in dashboard.js) */
+  .toast { position: fixed; inset: auto auto calc(20px + env(safe-area-inset-bottom, 0px)) 50%; transform: translateX(-50%); z-index: 90; width: max-content; max-width: calc(100vw - 32px); margin: 0; padding: 12px 16px; border: 0; border-radius: 14px;
+    background: var(--ink); color: var(--bg); font-size: 14px; font-weight: 500; box-shadow: var(--pop); }
+  .toast:not(.on) { display: none; }
   .search-dlg .keys { display: flex; gap: 14px; padding: 8px 14px 10px; border-top: 1px solid var(--sep); font-size: 11px; color: var(--mute); }
   .search-dlg kbd { font: inherit; font-weight: 600; padding: 0 5px; border-radius: 4px; background: var(--well); color: var(--text); }
   @media (hover: none) { .search-dlg .keys { display: none; } }
@@ -312,6 +377,7 @@
   /* Touch: Tippflächen mind. 44 px (ANZEIGEARTEN.md), sichtbar bleibt die kleine Form */
   @media (pointer: coarse) {
     .icon-btn { width: 44px; height: 44px; } .mini { width: 32px; height: 32px; } .mini::before { inset: -6px; }
+    .group-head .arrange::before { inset: -12px -6px; }
     .fold, .live, .foot .streak-chip { position: relative; }
     .fold::after, .live::after, .foot .streak-chip::before { content: ""; position: absolute; inset: -12px -4px; }
     .live::after { inset: -14px -4px -15px; } .foot .streak-chip::before { inset: -8px -2px; }
@@ -344,7 +410,7 @@
     </div>
     <div class="acts">
 
-      <button class="icon-btn" id="searchBtn" type="button" aria-label="Projekt suchen" title="Suchen (/)"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+      <button class="icon-btn" id="searchBtn" type="button" aria-label="Suchen" title="Suchen (/)"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
       <button class="icon-btn" id="profileBtn" type="button" aria-label="Konto-Menü öffnen" aria-haspopup="menu" aria-expanded="false"></button>
     </div>
   </div>
@@ -394,8 +460,14 @@
 
 <main class="wrap">
   <p class="offline-note" id="offlineNote" role="status" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 2l20 20M8.5 16.5a5 5 0 0 1 7 0M5 12.9a10 10 0 0 1 5.2-2.8M19 12.9a10 10 0 0 0-2-1.4M1.4 9a15 15 0 0 1 4.2-2.7M22.6 9A15 15 0 0 0 10.7 5M12 20h.01"/></svg><span></span></p>
+  <div>
+  <section class="group" id="todaySec" aria-label="Heute" hidden>
+    <div class="today-grid" id="todayGrid"></div>
+  </section>
   <div id="sections"></div>
+  </div>
 
+  <div class="rail">
   <section class="group" aria-labelledby="quickH" data-fold="quick">
     <div class="group-head"><h2 id="quickH"><button class="fold" type="button" aria-expanded="true">Schnellzugriff<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h2></div>
     <div class="box"><div class="quick">
@@ -433,25 +505,48 @@
       <button type="button" id="coinBtn" title="Münzwurf"><span class="qi"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5h3.5a1.5 1.5 0 0 1 0 3H11a1.5 1.5 0 0 0 0 3h3.5"/></svg></span><span class="ql">Münze</span></button>
       <button type="button" id="diceBtn" title="Würfel (1–6)"><span class="qi"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r=".8"/><circle cx="15" cy="15" r=".8"/><circle cx="12" cy="12" r=".8"/></svg></span><span class="ql">Würfel</span></button>
       <button type="button" id="wxBtn" title="Wetter am Standort"><span class="qi"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4 4 0 1 1 .9-7.9A6 6 0 0 1 19 12a3 3 0 0 1-1 6z"/></svg></span><span class="ql">Wetter</span></button>
-      <button type="button" id="timerBtn" title="Timer: Minuten eingeben"><span class="qi"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg></span><span class="ql">Timer</span></button>
+      <button type="button" id="timerBtn" title="Timer mit Signalton"><span class="qi"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg></span><span class="ql">Timer</span></button>
       <button type="button" id="swBtn" title="Stoppuhr starten/stoppen"><span class="qi"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="14" r="7"/><path d="M12 14V10M10 3h4M18 7l1.5-1.5"/></svg></span><span class="ql">Stoppuhr</span></button>
-      <button type="button" id="tripBtn" title="Countdown zu den Reisen 2027"><span class="qi"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 16l20-6-3-2-6 2-6-5-2 1 4 6-4 1-2-2-1 1z"/><path d="M3 21h18"/></svg></span><span class="ql">Urlaub</span></button>
+      <button type="button" id="tripBtn" title="Countdown zu den nächsten Reisen"><span class="qi"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 16l20-6-3-2-6 2-6-5-2 1 4 6-4 1-2-2-1 1z"/><path d="M3 21h18"/></svg></span><span class="ql">Urlaub</span></button>
       <button type="button" id="moonBtn" title="Aktuelle Mondphase"><span class="qi"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></span><span class="ql">Mond</span></button>
-    </div><p class="tool-out" id="toolOut" aria-live="polite" hidden></p><p class="tool-out" id="clockOut" aria-live="polite" hidden></p></div>
+    </div><p class="tool-out" id="toolOut" aria-live="polite" hidden></p><p class="tool-out" id="clockOut" hidden></p></div>
   </section>
+
+  </div>
 
   <footer>mvs2-bot.github.io</footer>
 </main>
 
-<dialog class="search-dlg" id="searchDlg" aria-label="Projekt suchen">
+<dialog class="search-dlg" id="searchDlg" aria-label="Suchen">
   <div class="field">
     <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-    <input id="q" type="search" placeholder="Projekt suchen …" autocomplete="off" enterkeyhint="go">
+    <input id="q" type="search" placeholder="Apps, Links, Tools, Einstellungen …" aria-label="Suchen" role="combobox" aria-expanded="true" aria-controls="results" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
   </div>
-  <div class="results" id="results"></div>
+  <div class="results" id="results" role="listbox" aria-label="Treffer"></div>
   <div class="keys" aria-hidden="true"><span><kbd>↑</kbd> <kbd>↓</kbd> auswählen</span><span><kbd>↵</kbd> öffnen</span><span><kbd>esc</kbd> schließen</span></div>
 </dialog>
 
+<dialog class="mini-dlg" id="timerDlg" aria-labelledby="timerH">
+  <h2 id="timerH">Timer</h2>
+  <div class="mins" role="group" aria-label="Minuten">
+    <button type="button" data-min="1" aria-label="1 Minute">1</button><button type="button" data-min="3" aria-label="3 Minuten">3</button><button type="button" data-min="5" aria-label="5 Minuten">5</button><button type="button" data-min="10" aria-label="10 Minuten">10</button>
+    <button type="button" data-min="15" aria-label="15 Minuten">15</button><button type="button" data-min="25" aria-label="25 Minuten">25</button><button type="button" data-min="45" aria-label="45 Minuten">45</button><button type="button" data-min="60" aria-label="60 Minuten">60</button>
+  </div>
+  <form id="timerForm">
+    <label>Andere Dauer in Minuten<input id="timerMin" type="text" inputmode="decimal" autocomplete="off" placeholder="z. B. 7,5"></label>
+    <div class="acts2"><button class="btn ghost" type="button" data-close>Abbrechen</button><button class="btn" type="submit">Starten</button></div>
+  </form>
+</dialog>
+
+<dialog class="mini-dlg" id="wxDlg" aria-labelledby="wxH">
+  <h2 id="wxH">Wetter</h2>
+  <div id="wxBody" aria-live="polite"></div>
+  <div class="acts2"><button class="btn ghost" type="button" id="wxPos">Standort neu</button><button class="btn" type="button" data-close>Fertig</button></div>
+</dialog>
+
+<div class="toast" id="toast" role="status" popover="manual"></div>
+
+<script src="shared/today.js" defer></script>
 <script src="shared/dashboard.js" defer></script>
 <script src="shared/tools.js" defer></script>
 </body>

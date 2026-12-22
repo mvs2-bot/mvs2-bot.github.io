@@ -1,11 +1,11 @@
 // Service Worker für das Dashboard (nur Root-Seite, Unterprojekte haben eigene SWs).
 // Einzige Versionsnummer der Root-Seiten: bei jeder Änderung an einer Datei aus ASSETS hochzählen.
 // HTML/CSS/JS brauchen keine ?v=…-Parameter: der SW holt sie immer frisch (Revalidierung per ETag).
-const CACHE = 'mvs2-dashboard-v66';
+const CACHE = 'mvs2-dashboard-v67';
 const ASSETS = [
   './', './index.html', './konto.html', './admin.html', './usage.html', './colors.html', './manifest.json',
   './shared/tokens.css', './shared/hub.css', './shared/streak.css',
-  './shared/dashboard.js', './shared/tools.js', './shared/projects.js', './shared/overall-account.js',
+  './shared/dashboard.js', './shared/today.js', './shared/tools.js', './shared/projects.js', './shared/overall-account.js',
   './shared/ios-nav.js', './shared/streak.js', './shared/kpi.js', './shared/settings-nav.js', './shared/feedback.js',
   './icon.svg', './favicon.ico', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png',
   './icons/apple-touch-icon.png', './icons/favicon-32.png',
@@ -34,12 +34,14 @@ self.addEventListener('fetch', e => {
 
   // Network-first: immer aktuell, offline aus dem Cache. no-cache = am Browser-Cache vorbei beim Server nachfragen.
   const req = e.request.mode === 'navigate' ? e.request : new Request(e.request, { cache: 'no-cache' });
-  e.respondWith(
-    fetch(req)
-      .then(res => {
-        if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
-        return res;
-      })
-      .catch(() => caches.match(e.request, { ignoreSearch: true }).then(r => r || caches.match('./index.html')))
-  );
+  const fallback = () => caches.match(e.request, { ignoreSearch: true });
+  const net = fetch(req)
+    .then(res => {
+      if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
+      return res;
+    });
+  e.waitUntil(net.catch(() => {})); // auch eine späte Antwort landet noch im Cache
+  // Sehr langsames Netz: nach 3 s den gespeicherten Stand zeigen statt weiter zu warten
+  const slow = new Promise(r => setTimeout(r, 3000)).then(fallback).then(r => r || net);
+  e.respondWith(Promise.race([net, slow]).catch(() => fallback().then(r => r || caches.match('./index.html'))));
 });

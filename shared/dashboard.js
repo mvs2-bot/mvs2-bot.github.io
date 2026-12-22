@@ -30,6 +30,7 @@ paintHidden();
    Fehlender Schlüssel = an bzw. 'normal'. Wirkt als Klassen an #sections (CSS in index.html). Lokal gemerkt. */
 const VIEW_KEY = 'dash-view';
 const VIEW_FLAGS = ['name', 'desc', 'changed', 'kpi', 'github', 'counts', 'status'];
+// Dazu 'today' und 'weather' (Bereich „Heute“, shared/today.js): nur per shows(), ohne Klasse
 let view = {};
 try { view = JSON.parse(localStorage.getItem(VIEW_KEY)) || {}; } catch (e) {}
 const shows = k => view[k] !== false;
@@ -76,7 +77,7 @@ const repoUrl = it => {
 };
 const GH_ICON = '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>';
 
-let arranging = false; // Sortiermodus („Anordnen“)
+let arranging = false; // Bearbeiten-Modus: sortieren, Favoriten setzen
 const GRIP_ICON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>';
 const STAR_SVG = c => `<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>`;
 // Leerer und gefüllter Stern übereinander: CSS blendet je nach .on über (index.html)
@@ -96,6 +97,18 @@ function smoothly(fn) {
   if (!document.startViewTransition || reduceMotion()) return fn();
   document.startViewTransition(fn);
 }
+
+/* Kurze Meldung am unteren Rand (Fehler beim Speichern, Timer abgelaufen) */
+let toastTimer = null;
+function toast(text) {
+  const el = document.getElementById('toast');
+  el.textContent = text;
+  if (el.showPopover) { if (el.matches(':popover-open')) el.hidePopover(); el.showPopover(); } // Popover: liegt auch über offenen Dialogen
+  el.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.classList.remove('on'); if (el.hidePopover && el.matches(':popover-open')) el.hidePopover(); }, 5000);
+}
+const SAVE_FAILED = () => navigator.onLine ? 'Nicht gespeichert. Bitte noch einmal versuchen.' : 'Offline: Änderung wurde nicht gespeichert.';
 
 // Linien-Symbole für Kopf und Menü (gleiche Strichstärke wie in „Zuhause“)
 const IC = {
@@ -186,10 +199,11 @@ async function toggleFav(url, btn) {
   try {
     const { error } = await sb.auth.updateUser({ data: { dash_favs: next } });
     if (error) throw error;
-  } catch (e) { console.warn('Favorit speichern', e); smoothly(() => setFavs(before)); }
+  } catch (e) { console.warn('Favorit speichern', e); toast(SAVE_FAILED()); setTimeout(() => smoothly(() => setFavs(before)), 250); }
 }
 
-function tileHtml(it, sortable) {
+const EDIT_HTML = () => `<button class="arrange" type="button" data-arrange aria-pressed="${arranging}">${arranging ? 'Fertig' : 'Bearbeiten'}</button>`;
+function tileHtml(it) {
   const ico = iconHtml(it);
   const gh = repoUrl(it);
   const fav = isFav(it);
@@ -209,7 +223,7 @@ function tileHtml(it, sortable) {
             ${it.streak ? `<button class="streak-chip" type="button" data-streak="${esc(it.streak)}" hidden></button>` : ''}
             <button class="mini fav${fav ? ' on' : ''}" type="button" data-fav="${esc(it.url)}" aria-pressed="${fav}" aria-label="${esc(it.name)} ${fav ? 'aus Favoriten entfernen' : 'zu Favoriten'}" title="${fav ? 'Aus Favoriten entfernen' : 'Als Favorit oben anheften'}">${STAR_ICON}</button>
             ${gh ? `<a class="mini gh" href="${esc(gh)}" target="_blank" rel="noopener" aria-label="${esc(it.name)} auf GitHub" title="Repo auf GitHub">${GH_ICON}</a>` : ''}
-            ${sortable && arranging ? `<button class="mini grip" type="button" data-grip aria-label="${esc(it.name)} verschieben (Pfeiltasten)" title="Ziehen zum Verschieben">${GRIP_ICON}</button>` : ''}
+            ${arranging ? `<button class="mini grip" type="button" data-grip aria-label="${esc(it.name)} verschieben (Pfeiltasten)" title="Ziehen zum Verschieben">${GRIP_ICON}</button>` : ''}
           </div>
         </div>`;
 }
@@ -228,9 +242,9 @@ function render() {
   for (const sec of groups) {
     if (!sec.items.length) continue;
     html += sec.fav
-      ? `<section class="group"><div class="group-head"><h2>${esc(sec.title)}</h2><span class="count">${sec.items.length}</span>${sec === live ? LIVE_HTML(sec) : ''}</div><div class="grid">`
-      : `<section class="group${folded.includes(sec.title) ? ' collapsed' : ''}" data-fold="${esc(sec.title)}"><div class="group-head"><h2><button class="fold" type="button" aria-expanded="${!folded.includes(sec.title)}">${esc(sec.title)}${CHEV_ICON}</button></h2><span class="count">${sec.items.length}</span><button class="arrange" type="button" data-arrange aria-pressed="${arranging}">${arranging ? 'Fertig' : 'Anordnen'}</button>${sec === live ? LIVE_HTML(sec) : ''}</div><div class="grid" data-sortable>`;
-    for (const it of sec.items) html += tileHtml(it, !sec.fav);
+      ? `<section class="group"><div class="group-head"><h2>${esc(sec.title)}</h2><span class="count">${sec.items.length}</span>${EDIT_HTML()}${sec === live ? LIVE_HTML(sec) : ''}</div><div class="grid" data-sortable="favs">`
+      : `<section class="group${folded.includes(sec.title) ? ' collapsed' : ''}" data-fold="${esc(sec.title)}"><div class="group-head"><h2><button class="fold" type="button" aria-expanded="${!folded.includes(sec.title)}">${esc(sec.title)}${CHEV_ICON}</button></h2><span class="count">${sec.items.length}</span>${EDIT_HTML()}${sec === live ? LIVE_HTML(sec) : ''}</div><div class="grid" data-sortable>`;
+    for (const it of sec.items) html += tileHtml(it);
     html += `</div></section>`;
   }
   host.innerHTML = html;
@@ -239,6 +253,7 @@ function render() {
   paintStatus();
   paintStreak();
   if (window.Kpi) Kpi.paint(localStorage.getItem(ACCESS_KEY));
+  Today.paint();
 }
 
 /* ---------------- Streak an der Kachel (Berechnung auf dem Server, shared/streak.js) ---------------- */
@@ -250,12 +265,22 @@ function paintStreak() {
   });
 }
 async function loadStreak() {
-  if (!window.Streak || !sb) return;
+  if (!sb) return;
+  loadToday();
+  if (!window.Streak) return;
   streakSt = streakSt || Streak.cached(localStorage.getItem(ACCESS_KEY));
   paintStreak();
-  if (window.Kpi) Kpi.load(sb, localStorage.getItem(ACCESS_KEY));
-  try { streakSt = await Streak.status(sb, 'dailymind'); paintStreak(); }
+  try { streakSt = await Streak.status(sb, 'dailymind'); paintStreak(); Today.paint(); }
   catch (e) { if (navigator.onLine) console.warn('Streak', e); }
+}
+
+// Kennzahlen (Kacheln) und Bereich „Heute“ (shared/today.js); braucht die App-Rollen, deshalb auch nach loadAllowed
+async function loadToday() {
+  let id = null;
+  try { id = localStorage.getItem(ACCESS_KEY); } catch (e) {}
+  if (!sb || !id) return;
+  Today.load(sb, id);
+  if (window.Kpi) { await Kpi.load(sb, id); Today.paint(); }
 }
 
 /* ---------------- Letzte Änderung (GitHub, 15 Min. zwischengespeichert) ---------------- */
@@ -277,8 +302,8 @@ function ago(iso) {
 function paintPushed() {
   document.querySelectorAll('.meta[data-repo]').forEach(el => {
     const iso = pushed[el.dataset.repo];
-    el.textContent = iso ? 'Geändert ' + ago(iso) : '';
-    el.title = iso ? new Date(iso).toLocaleString('de-DE') : '';
+    el.innerHTML = iso ? `<span class="pre">Geändert </span>${esc(ago(iso))}` : ''; // .pre fällt in schmalen Kacheln weg
+    el.title = iso ? 'Geändert: ' + new Date(iso).toLocaleString('de-DE') : '';
   });
 }
 async function loadPushed() {
@@ -377,7 +402,7 @@ async function loadAllowed(id) {
     const list = await allowedApps(PROJECTS.filter(it => it.app));
     syncedAt = new Date(); syncFailed = false;
     try { localStorage.setItem(APPS_KEY, JSON.stringify({ id, apps: list, t: syncedAt.getTime() })); } catch (e) {}
-    if (String(list) !== String(allowed)) { allowed = list; render(); }
+    if (String(list) !== String(allowed)) { const first = !allowed; allowed = list; render(); if (first) Today.load(sb, id); }
   } catch (e) { syncFailed = true; if (navigator.onLine) console.warn('App-Zugriff', e); }
   paintOffline();
 }
@@ -416,6 +441,7 @@ function startDashboard() {
   loadPushed();
   checkSupabase();
   loadStreak();
+  if (new URLSearchParams(location.search).has('suche')) document.getElementById('searchBtn').click(); // Kurzbefehl aus manifest.json
 }
 
 /* ---------------- Profilbild oben rechts + Menü ----------------
@@ -454,6 +480,7 @@ const profileMenu = (() => {
     btn.title = shownName();
     // Begrüßung mit Vornamen (die Uhr aktualisiert sie jede Sekunde)
     window.dashUserName = (profile.display_name || '').trim().split(/\s+/)[0] || '';
+    if (window.dashTick) dashTick();
     if (menu && !menu.hidden) renderMenu();
   }
 
@@ -501,7 +528,15 @@ const profileMenu = (() => {
 
   btn.addEventListener('click', e => { e.stopPropagation(); (menu && !menu.hidden) ? close() : open(); });
   document.addEventListener('click', e => { if (menu && !menu.hidden && !menu.contains(e.target)) close(); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+  document.addEventListener('keydown', e => {
+    if (!menu || menu.hidden) return;
+    if (e.key === 'Escape') { close(); btn.focus(); return; }
+    const items = [...menu.querySelectorAll('.pm-item')], i = items.indexOf(document.activeElement);
+    const to = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: -1 }[e.key];
+    if (to === undefined) return;
+    e.preventDefault();
+    items.at(to % items.length).focus();
+  });
   window.addEventListener('resize', close);
 
   // Mit dem gespeicherten Stand sofort anzeigen, dann aus der Datenbank nachladen
@@ -525,7 +560,7 @@ const profileMenu = (() => {
     } catch (e) { if (navigator.onLine) console.warn('Profil laden', e); }
   }
 
-  return { refresh, setLogout: fn => { onLogout = fn; } };
+  return { refresh, isAdmin: () => myRole() === 'admin', setLogout: fn => { onLogout = fn; } };
 })();
 
 const gate = (() => {
@@ -583,6 +618,7 @@ const gate = (() => {
       if (r && r.error) { try { localStorage.removeItem(sb.auth.storageKey); } catch (e) {} } }
     // Offline-Kopien der Apps mit persönlichen Daten entfernen (gemeinsame Sitzung); ungesendete Änderungen bleiben
     try { Object.keys(localStorage).filter(k => /^(jobtracker|yearinpixels)-(cache|me|access)-/.test(k)).forEach(k => localStorage.removeItem(k)); } catch (e) {}
+    Today.clear();
     document.body.classList.remove('signed-in');
     profileMenu.refresh(null);
     show('loginForm'); msg('');
@@ -623,23 +659,36 @@ const gate = (() => {
 
 gate.check();
 
-// Stern antippen = Favorit an/aus; „Anordnen“ schaltet den Sortiermodus
+// Stern antippen = Favorit an/aus; „Bearbeiten“ schaltet Griffe und (am Handy) Sterne ein
 document.getElementById('sections').addEventListener('click', e => {
   const b = e.target.closest('button[data-fav]');
   if (b) toggleFav(b.dataset.fav, b);
   if (e.target.closest('button[data-arrange]')) { arranging = !arranging; smoothly(render); }
 });
 
-/* ---------------- Anordnen: Kacheln ziehen (Maus/Touch) oder per Pfeiltasten verschieben ----------------
+/* ---------------- Sortieren im Bearbeiten-Modus: Kacheln ziehen (Maus/Touch) oder per Pfeiltasten verschieben ----------------
    Gespeichert wie in den Kontoeinstellungen in user_metadata.dash_order (gilt auf allen Geräten), lokal gemerkt.
-   Favoriten bleiben in der Reihenfolge, in der sie markiert wurden. */
+   Favoriten haben ihre eigene Reihenfolge (user_metadata.dash_favs). */
 // Neue Reihenfolge: Gesamtliste wie bisher, die verschobenen Kacheln nehmen die Plätze der Kacheln ihrer Gruppen ein
 function domOrder() {
-  const moved = [...document.querySelectorAll('#sections .grid[data-sortable] .tile')].map(t => t.dataset.url);
+  const moved = [...document.querySelectorAll('#sections .grid[data-sortable]:not([data-sortable="favs"]) .tile')].map(t => t.dataset.url);
   let i = 0;
   return sorted(PROJECTS.slice()).map(it => it.url).map(u => moved.includes(u) ? moved[i++] : u);
 }
-async function saveOrder() {
+async function saveFavOrder() {
+  const before = favs, seen = [...document.querySelectorAll('#sections .grid[data-sortable="favs"] .tile')].map(t => t.dataset.url);
+  let i = 0;
+  const list = favs.map(u => seen.includes(u) ? seen[i++] : u); // ausgeblendete Favoriten behalten ihren Platz
+  if (String(list) === String(favs)) return;
+  favs = list; // DOM stimmt schon, nicht neu zeichnen
+  try { localStorage.setItem(FAV_KEY, JSON.stringify(list)); } catch (e) {}
+  try {
+    const { error } = await sb.auth.updateUser({ data: { dash_favs: list } });
+    if (error) throw error;
+  } catch (e) { console.warn('Favoriten-Reihenfolge speichern', e); toast(SAVE_FAILED()); setFavs(before); }
+}
+async function saveOrder(grid) {
+  if (grid.dataset.sortable === 'favs') return saveFavOrder();
   const before = order, list = domOrder();
   if (String(list) === String(order)) return;
   order = list; // DOM stimmt schon, nicht neu zeichnen
@@ -647,7 +696,7 @@ async function saveOrder() {
   try {
     const { error } = await sb.auth.updateUser({ data: { dash_order: list } });
     if (error) throw error;
-  } catch (e) { console.warn('Reihenfolge speichern', e); setOrder(before); }
+  } catch (e) { console.warn('Reihenfolge speichern', e); toast(SAVE_FAILED()); setOrder(before); }
 }
 (function () {
   const host = document.getElementById('sections');
@@ -658,8 +707,16 @@ async function saveOrder() {
     const tile = grip.closest('.tile'), grid = tile.parentNode;
     tile.classList.add('dragging');
     // Listener am Fenster statt Pointer-Capture: Verschieben im DOM würde die Capture sonst aufheben
-    const move = ev => {
-      const over = document.elementFromPoint(ev.clientX, ev.clientY), t = over && over.closest('.tile');
+    let x = e.clientX, y = e.clientY, raf = 0;
+    const move = ev => { x = ev.clientX; y = ev.clientY; place(); };
+    // Nahe am oberen/unteren Rand scrollt die Seite mit, sonst enden lange Listen am Handy am Bildschirmrand
+    const scroll = () => {
+      const edge = 90, by = y < edge ? y - edge : y > innerHeight - edge ? y - innerHeight + edge : 0;
+      if (by) { scrollBy(0, by / 7); place(); }
+      raf = requestAnimationFrame(scroll);
+    };
+    const place = () => {
+      const over = document.elementFromPoint(x, y), t = over && over.closest('.tile');
       if (!t || t === tile || t.parentNode !== grid) return;
       const tiles = [...grid.children], from = tiles.map(el => el.getBoundingClientRect());
       grid.insertBefore(tile, tiles.indexOf(t) > tiles.indexOf(tile) ? t.nextSibling : t);
@@ -671,8 +728,10 @@ async function saveOrder() {
     const end = () => {
       tile.classList.remove('dragging');
       ['pointermove', 'pointerup', 'pointercancel'].forEach((ev, i) => window.removeEventListener(ev, i ? end : move));
-      saveOrder();
+      cancelAnimationFrame(raf);
+      saveOrder(grid);
     };
+    raf = requestAnimationFrame(scroll);
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', end);
     window.addEventListener('pointercancel', end);
@@ -686,7 +745,7 @@ async function saveOrder() {
     if (!sib) return;
     tile.parentNode.insertBefore(tile, dir < 0 ? sib : sib.nextSibling);
     grip.focus();
-    saveOrder();
+    saveOrder(tile.parentNode);
   });
   // Esc beendet den Sortiermodus
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && arranging && !document.querySelector('dialog[open]')) { arranging = false; smoothly(render); } });
@@ -702,42 +761,106 @@ function outside(dlg, e) {
   return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
 }
 
-/* ---------------- Suche (Lupe / Taste „/“ / Strg+K) ---------------- */
+/* ---------------- Suche (Lupe / Taste „/“ / Strg+K) ----------------
+   Findet Apps, Schnellzugriff, Mini-Tools und Befehle; Kleinschreibung, Akzente und fehlende Buchstaben sind egal.
+   Ohne Eingabe: Favoriten, dann die übrigen Apps. */
 (function () {
   const dlg = document.getElementById('searchDlg');
   const q = document.getElementById('q');
   const box = document.getElementById('results');
   let all = [], hits = [], sel = 0;
+  const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss');
+
+  function entries() {
+    const apps = SECTIONS.flatMap(sec => sec.items.map(it => ({ name: it.name, desc: it.desc, group: 'Apps', url: it.url, extra: sec.title,
+      ico: `<span class="ico" style="background:${esc(it.color || '#334155')}">${iconHtml(it)}</span>` })));
+    const favRank = it => favs.includes(it.url) ? favs.indexOf(it.url) : 1e3;
+    apps.sort((a, b) => favRank(a) - favRank(b));
+    const plain = html => `<span class="ico plain">${html}</span>`;
+    const quick = [...document.querySelectorAll('[data-fold="quick"] .quick > a:not([hidden])')].map(a => ({
+      name: a.getAttribute('aria-label'), desc: a.hostname, group: 'Links', url: a.href, ext: true, ico: plain(a.querySelector('.qi').innerHTML) }));
+    const tools = [...document.querySelectorAll('[data-fold="tools"] .quick > button:not([hidden])')].map(b => ({
+      name: b.querySelector('.ql').textContent, desc: b.title, group: 'Mini-Tools', run: () => runTool(b), ico: plain(b.querySelector('.qi').innerHTML) }));
+    const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+    const cmds = [
+      { name: 'Kontoeinstellungen', desc: 'Profil, Passwort, Ansicht des Dashboards', url: 'konto.html?from=dashboard', ico: plain(IC.gear) },
+      { name: dark ? 'Helles Design' : 'Dunkles Design', desc: 'Darstellung umschalten', extra: 'dunkel hell dark light mode theme', run: () => window.dashToggleTheme(), ico: plain(dark ? IC.sun : IC.moon) },
+      { name: 'Kacheln bearbeiten', desc: 'Sortieren und Favoriten setzen', extra: 'anordnen', run: () => { arranging = true; smoothly(render); }, ico: plain(GRIP_ICON) },
+      ...(profileMenu.isAdmin() ? [
+        { name: 'Admin-Einstellungen', desc: 'Nutzer und App-Zugriffe', extra: 'verwaltung', url: 'admin.html?from=dashboard', ico: plain(IC.shield) },
+        { name: 'Nutzung & Limits', desc: 'Supabase und GitHub', extra: 'speicher actions', url: 'usage.html', ico: plain(IC.gauge) },
+        { name: 'Farbarchitektur', desc: 'Design-Token', url: 'colors.html', ico: plain(IC.drop) },
+      ] : []),
+    ].map(c => ({ ...c, group: 'Befehle' }));
+    return [...apps, ...quick, ...tools, ...cmds].map(it => ({ ...it, n: norm(it.name), d: norm(`${it.desc} ${it.extra || ''} ${it.group}`) }));
+  }
+  function runTool(b) {
+    const sec = b.closest('[data-fold]');
+    if (sec.classList.contains('collapsed')) sec.querySelector('.fold').click();
+    sec.scrollIntoView({ block: 'center', behavior: reduceMotion() ? 'auto' : 'smooth' });
+    b.click();
+  }
+  // Je höher, desto besser: Namensanfang > Wortanfang > im Namen > in der Beschreibung > Buchstaben in Reihenfolge
+  function score(it, f) {
+    if (it.n.startsWith(f)) return 5;
+    if (it.n.split(/[\s-]+/).some(w => w.startsWith(f))) return 4;
+    if (it.n.includes(f)) return 3;
+    if (f.split(/\s+/).every(w => (it.n + ' ' + it.d).includes(w))) return 2;
+    if (f.length < 3) return 0;
+    let i = 0;
+    for (const c of it.n) if (c === f[i]) i++;
+    return i === f.length ? 1 : 0;
+  }
 
   function update() {
-    const f = q.value.trim().toLowerCase();
-    hits = all.filter(it => !f || (it.name + ' ' + it.desc + ' ' + it.section).toLowerCase().includes(f));
-    sel = Math.min(sel, Math.max(hits.length - 1, 0));
-    box.innerHTML = hits.length ? hits.map((it, i) => `
-      <a class="hit${i === sel ? ' sel' : ''}" href="${esc(it.url)}">
-        <span class="ico" style="background:${esc(it.color || '#334155')}">${iconHtml(it)}</span>
-        <span><span class="name">${esc(it.name)}</span><span class="desc">${esc(it.desc)}</span></span>
-      </a>`).join('') : '<div class="none">Nichts gefunden.</div>';
-    const cur = box.querySelector('.hit.sel');
-    if (cur) cur.scrollIntoView({ block: 'nearest' });
+    const raw = q.value.trim(), f = norm(raw);
+    hits = f ? all.map(it => ({ it, s: score(it, f) })).filter(x => x.s).sort((a, b) => b.s - a.s).map(x => x.it) : all.filter(it => it.group === 'Apps');
+    if (f) hits.push({ name: `„${raw}“ im Web suchen`, desc: 'Google', group: '', url: 'https://www.google.com/search?q=' + encodeURIComponent(raw), ext: true,
+      ico: '<span class="ico plain"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>' });
+    box.innerHTML = hits.map((it, i) => {
+      const inner = `${it.ico}<span class="ht"><span class="name">${esc(it.name)}</span><span class="desc">${esc(it.desc)}</span></span>${f && it.group ? `<span class="kind">${esc(it.group)}</span>` : ''}`;
+      const attr = `class="hit" id="hit${i}" role="option" aria-selected="false" tabindex="-1" data-i="${i}"`;
+      return it.url ? `<a ${attr} href="${esc(it.url)}"${it.ext ? ' target="_blank" rel="noopener"' : ''}>${inner}</a>` : `<button type="button" ${attr}>${inner}</button>`;
+    }).join('');
+    mark(0);
+  }
+  function mark(i) {
+    sel = i;
+    box.querySelectorAll('.hit').forEach((el, k) => { el.classList.toggle('sel', k === sel); el.setAttribute('aria-selected', String(k === sel)); });
+    const cur = document.getElementById('hit' + sel);
+    if (cur) { q.setAttribute('aria-activedescendant', cur.id); cur.scrollIntoView({ block: 'nearest' }); }
+    else q.removeAttribute('aria-activedescendant');
   }
 
   function open() {
-    if (dlg.open) return;
-    all = SECTIONS.flatMap(sec => sec.items.map(it => ({ ...it, section: sec.title })));
-    q.value = ''; sel = 0; update();
+    if (dlg.open || document.querySelector('dialog[open]')) return;
+    all = entries();
+    q.value = '';
     dlg.showModal();
+    update();
     q.focus();
   }
 
   document.getElementById('searchBtn').addEventListener('click', open);
-  q.addEventListener('input', () => { sel = 0; update(); });
+  q.addEventListener('input', update);
   q.addEventListener('keydown', e => {
-    if (e.key === 'ArrowDown' && hits.length) { sel = (sel + 1) % hits.length; update(); e.preventDefault(); }
-    else if (e.key === 'ArrowUp' && hits.length) { sel = (sel - 1 + hits.length) % hits.length; update(); e.preventDefault(); }
-    else if (e.key === 'Enter' && hits[sel]) { location.href = hits[sel].url; e.preventDefault(); }
+    if (e.isComposing) return;
+    if (e.key === 'ArrowDown' && hits.length) { mark((sel + 1) % hits.length); e.preventDefault(); }
+    else if (e.key === 'ArrowUp' && hits.length) { mark((sel - 1 + hits.length) % hits.length); e.preventDefault(); }
+    else if (e.key === 'Enter' && hits[sel]) {
+      e.preventDefault();
+      // Strg/Cmd+Enter öffnet in neuem Tab
+      if (hits[sel].url && (e.ctrlKey || e.metaKey)) window.open(hits[sel].url, '_blank', 'noopener');
+      else document.getElementById('hit' + sel).click();
+    }
     // Esc im Suchfeld leert sonst nur den Text (type=search) und das Fenster bleibt offen
     else if (e.key === 'Escape') { e.preventDefault(); dlg.close(); }
+  });
+  box.addEventListener('click', e => {
+    const el = e.target.closest('.hit'); if (!el) return;
+    const it = hits[el.dataset.i];
+    if (it.run) { dlg.close(); it.run(); }
+    else if (it.ext) dlg.close();
   });
   // Klick auf den abgedunkelten Hintergrund schließt das Fenster
   dlg.addEventListener('click', e => { if (outside(dlg, e)) dlg.close(); });
@@ -761,10 +884,11 @@ function outside(dlg, e) {
     today.textContent = now.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' });
     clock.textContent = now.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
     clock.dateTime = now.toISOString();
-    // auf die nächste volle Sekunde ausrichten
-    setTimeout(tick, 1000 - now.getMilliseconds() + 5);
   }
-  tick();
+  // auf die volle Sekunde ausgerichtet
+  function loop() { tick(); setTimeout(loop, 1000 - new Date().getMilliseconds() + 5); }
+  window.dashTick = tick;
+  loop();
 })();
 
 /* ---------------- Hell/Dunkel ---------------- */

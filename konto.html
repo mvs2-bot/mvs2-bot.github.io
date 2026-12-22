@@ -282,11 +282,13 @@ async function dashboardVisibility(box) {
 /* Ansicht der Kacheln: user_metadata.dash_view (gilt fürs Konto). Nur Abweichungen werden gespeichert:
    size: 'compact', <Schalter>: false. Das Dashboard setzt daraus Klassen an #sections (shared/dashboard.js paintView). */
 const VIEW_OPTS = [
+  { key: 'today', name: 'Bereich „Heute“', desc: 'Reise, Streak, Einnahmen und Termine ganz oben' },
+  { key: 'weather', name: 'Wetter in „Heute“', desc: 'Standort bleibt auf dem Gerät, abgerufen wird auf ca. 1 km genau' },
   { key: 'name', name: 'App-Name', desc: 'Name auf der Kachel' },
   { key: 'desc', name: 'Kurzbeschreibung', desc: 'Kleine Info unter dem Namen' },
   { key: 'changed', name: 'Letzte Änderung', desc: '„Geändert vor …“, nur auf großen Bildschirmen' },
   { key: 'kpi', name: 'Kennzahlen und Streak', desc: 'Kleine Werte unten an der Kachel' },
-  { key: 'github', name: 'GitHub-Link', desc: 'Symbol zum Repo' },
+  { key: 'github', name: 'GitHub-Link', desc: 'Symbol zum Repo, am Handy nur unter „Bearbeiten“' },
   { key: 'counts', name: 'Anzahl je Bereich', desc: 'Zahl neben „Mit Login“ und „Ohne Login“' },
   { key: 'status', name: 'Supabase-Status', desc: 'Punkt „Supabase erreichbar“' },
 ];
@@ -294,7 +296,7 @@ const viewOf = v => (v && typeof v === 'object' && !Array.isArray(v) ? { ...v } 
 function viewCard(v) {
   v = viewOf(v);
   return `
-    <p class="card-label">Ansicht der Kacheln</p>
+    <p class="card-label">Ansicht des Dashboards</p>
     <div class="card" data-view>
       <div class="row">
         <div><b>Kachelgröße</b><small>Kompakt zeigt mehr Apps auf einmal.</small></div>
@@ -665,7 +667,7 @@ $('loginForm').addEventListener('submit', async e => {
   finally { b.disabled = false; }
 });
 document.querySelectorAll('[data-logout]').forEach(b => b.addEventListener('click', async () => {
-  try { localStorage.removeItem('dash-access'); } catch (e) {}
+  try { ['dash-access', 'dash-today', 'dash-wx'].forEach(k => localStorage.removeItem(k)); } catch (e) {}
   // Offline schlägt signOut fehl (auch scope 'local') und die Sitzung bliebe; dann hier selbst entfernen
   { const r = await sb.auth.signOut().catch(e => ({ error: e }));
     if (r && r.error) { try { localStorage.removeItem(sb.auth.storageKey); } catch (e) {} } }
