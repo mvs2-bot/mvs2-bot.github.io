@@ -17,6 +17,7 @@
    - kein seitliches Scrollen
    - Theme: dunkel ergibt dunklen Hintergrund, hell einen hellen
    - je App einmal: ?iosnav=1 zeigt die iOS-Leiste; mit Service Worker lädt die Seite auch offline neu
+     und der Service Worker lässt die Caches der anderen Apps in Ruhe (alle teilen sich eine Adresse)
    Supabase, Karten-Kacheln, Wetter usw. sind gesperrt: Apps mit Login zeigen nur ihren Anmelde-Bildschirm.
    Ausgang 0 = alles grün, 1 = Fehler (Liste am Ende). */
 'use strict';
@@ -207,12 +208,16 @@ async function run() {
       const page = await ctx.newPage();
       const errs = [];
       try {
+        // Fremden Cache anlegen, bevor der Service Worker der App startet
+        await page.goto(base + '/manifest.json');
+        await page.evaluate(() => caches.open('smoke-fremde-app-v1'));
         await page.goto(first, { waitUntil: 'load', timeout: 20000 });
         const ok = await page.evaluate(() => Promise.race([
           navigator.serviceWorker.ready.then(() => true), new Promise(r => setTimeout(() => r(false), 8000))]));
         if (!ok) errs.push('Service Worker wird nicht aktiv');
         else {
           await page.waitForTimeout(1500); // Precache fertig werden lassen
+          if (!await page.evaluate(() => caches.has('smoke-fremde-app-v1'))) errs.push('Service Worker löscht Caches anderer Apps (Präfix-Filter fehlt)');
           await ctx.setOffline(true);
           const errs2 = watch(page, base);
           page.on('requestfailed', r => { if (r.url().startsWith(base) && /^(document|script|stylesheet|image|font)$/.test(r.resourceType())) errs2.push('nicht im Cache: ' + r.url().slice(base.length)); });

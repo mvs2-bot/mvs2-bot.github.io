@@ -20,7 +20,7 @@ module.exports = [
   { repo: 'ErsteHilfe', pages: [''], sw: true, iosnav: true },
   { repo: 'Muenzwurf', pages: ['', '#rad', '#wuerfel', '#teams', '#laender', '#ort', '#zahlt'], sw: true, iosnav: true },
   { repo: 'QuicKniff', pages: [''], sw: true, iosnav: true },
-  { repo: 'QuickSTL', pages: [''], sw: false, iosnav: true },
+  { repo: 'QuickSTL', pages: [''], sw: true, iosnav: true },
   { repo: 'DepotDuell', pages: [''], sw: true, iosnav: true },
   { repo: 'Fujifilm-X100VI', pages: [''], sw: true, iosnav: true },
   { repo: 'Spitznamensuche-Camper', pages: [''], sw: true, iosnav: true },
