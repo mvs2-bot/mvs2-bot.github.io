@@ -483,7 +483,7 @@ const profileMenu = (() => {
       <a class="pm-item" role="menuitem" href="konto.html?from=dashboard">${IC.gear}Kontoeinstellungen</a>
       ${myRole() === 'admin' ? '<a class="pm-item" role="menuitem" href="' + ADMIN_URL + '">' + IC.shield + 'Admin-Einstellungen<small>nur Admins</small></a>'
         + '<a class="pm-item" role="menuitem" href="usage.html">' + IC.gauge + 'Nutzung &amp; Limits<small>nur Admins</small></a>'
-        + '<a class="pm-item" role="menuitem" href="colors.html">' + IC.drop + 'Farbarchitektur &amp; Design-Token<small>nur Admins</small></a>' : ''}
+        + '<a class="pm-item" role="menuitem" href="colors.html">' + IC.drop + 'Farben der Apps<small>nur Admins</small></a>' : ''}
       <button class="pm-item" type="button" role="menuitem" data-act="theme">${dark() ? IC.sun + 'Helles Design' : IC.moon + 'Dunkles Design'}</button>
       <div class="pm-sep"></div>
       <button class="pm-item danger" type="button" role="menuitem" data-act="logout">${IC.logout}Abmelden</button>`;
@@ -778,7 +778,7 @@ function outside(dlg, e) {
       ...(profileMenu.isAdmin() ? [
         { name: 'Admin-Einstellungen', desc: 'Nutzer und App-Zugriffe', extra: 'verwaltung', url: 'admin.html?from=dashboard', ico: plain(IC.shield) },
         { name: 'Nutzung & Limits', desc: 'Supabase und GitHub', extra: 'speicher actions', url: 'usage.html', ico: plain(IC.gauge) },
-        { name: 'Farbarchitektur', desc: 'Design-Token', url: 'colors.html', ico: plain(IC.drop) },
+        { name: 'Farben der Apps', desc: 'Alle Farb-Variablen, hell und dunkel', extra: 'farbarchitektur design-token', url: 'colors.html', ico: plain(IC.drop) },
       ] : []),
     ].map(c => ({ ...c, group: 'Befehle' }));
     return [...apps, ...quick, ...tools, ...cmds].map(it => ({ ...it, n: norm(it.name), d: norm(`${it.desc} ${it.extra || ''} ${it.group}`) }));

@@ -20,54 +20,69 @@
 <link rel="stylesheet" href="shared/tokens.css">
 <link rel="stylesheet" href="shared/hub.css">
 <style>
-  :root { --warn: #b25000; }
-  [data-theme="dark"] { --warn: #ffb340; }
-  .wrap, .bar { max-width: 680px; }
-  .crumb { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 16px 2px 10px; font-size: 12px; color: var(--mute); }
-  .crumb button { white-space: nowrap; border: 0; background: none; color: var(--p1); font: inherit; font-weight: 600; cursor: pointer; padding: 4px 0; }
-  .crumb button:disabled { opacity: .5; cursor: wait; }
-  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; font-size: 13px; }
-  .panel h2 { margin: 0 0 8px; font-size: 16px; font-weight: 700; color: var(--ink); }
-  .lim { padding: 5px 0; }
-  .lim-head { display: flex; justify-content: space-between; align-items: baseline; gap: 4px 12px; flex-wrap: wrap; }
-  .lim-head b { font-weight: 500; color: var(--ink); }
-  .lim-head span { margin-left: auto; color: var(--mute); font-variant-numeric: tabular-nums; text-align: right; }
-  .lim-bar { height: 8px; border-radius: 999px; background: var(--well); margin-top: 5px; overflow: hidden; }
+  .panel h2 { display: flex; align-items: baseline; gap: 8px; margin: 0 0 4px; font-size: 16px; font-weight: 600; color: var(--ink); }
+  .panel h2 .tag { font-size: 12px; }
+  #page { max-width: 1040px; }
+  @media (min-width: 1024px) { .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; } }
+
+  /* Ampel ganz oben */
+  .state { display: flex; align-items: center; gap: 12px; }
+  .state svg { flex: none; width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; color: var(--ok); }
+  .state.lvl-warn svg { color: var(--warn); } .state.lvl-bad svg { color: var(--danger); } .state.off svg { color: var(--mute); }
+  .state b { display: block; font-size: 15px; font-weight: 600; color: var(--ink); } .state small { display: block; font-size: 13px; color: var(--mute); }
+
+  /* Ein Limit: Name + Prozent, Balken, darunter Verbrauch; Antippen zeigt die Erklärung */
+  .lim { border-top: 1px solid var(--sep); }
+  .lim:first-of-type { border-top: 0; }
+  details.lim > summary { list-style: none; cursor: pointer; } details.lim > summary::-webkit-details-marker { display: none; }
+  .lim-in { display: block; padding: 11px 0; }
+  .lim-head, .lim-sub { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .lim-head b { font-size: 14px; font-weight: 500; color: var(--ink); min-width: 0; overflow-wrap: anywhere; }
+  .lim-head span { flex: none; font-size: 14px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .lim-sub { font-size: 12px; color: var(--mute); font-variant-numeric: tabular-nums; } .lim-sub i { font-style: normal; text-align: right; }
+  .lim-bar { height: 8px; border-radius: 999px; background: var(--well); margin: 7px 0 6px; overflow: hidden; }
   .lim-fill { height: 100%; border-radius: 999px; background: var(--ok); min-width: 4px; }
-  .lvl-warn .lim-fill { background: var(--warn); }
-  .lvl-bad .lim-fill { background: var(--danger); }
-  .lvl-warn .lim-head span { color: var(--warn); }
-  .lvl-bad .lim-head span { color: var(--danger); font-weight: 600; }
-  .ln { margin: 8px 0 0; color: var(--mute); font-size: 12px; }
+  .lim-fill.zero { min-width: 0; }
+  .lvl-warn .lim-fill { background: var(--warn); } .lvl-warn .lim-head span { color: var(--warn); }
+  .lvl-bad .lim-fill { background: var(--danger); } .lvl-bad .lim-head span { color: var(--danger); }
+  .info { flex: none; width: 15px; height: 15px; margin-left: 6px; vertical-align: -2px; color: var(--mute); opacity: .75; }
+  .tip { margin: 0 0 12px; padding: 10px 12px; border-radius: 10px; background: var(--well); font-size: 13px; color: var(--text); }
+
+  .ln { margin: 8px 0 0; color: var(--mute); font-size: 13px; }
   .ln a { text-decoration: none; font-weight: 600; }
-  .hint { margin: 0 0 6px; font-size: 12px; color: var(--warn); }
-  details.more { margin-top: 8px; border-top: 1px solid var(--sep); padding-top: 6px; }
-  details.more > summary { cursor: pointer; font-size: 12px; font-weight: 600; color: var(--p1); padding: 2px 0; }
-  table { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; margin-top: 4px; }
-  th { text-align: left; font-weight: 500; color: var(--mute); padding: 4px 0; }
-  td { padding: 4px 0; border-top: 1px solid var(--sep); }
-  th.num, td.num { text-align: right; white-space: nowrap; padding-left: 24px; width: 1%; }
+  .ln code, td code { font-family: var(--mono); font-size: 12px; overflow-wrap: anywhere; }
+  .hint { margin: 4px 0; font-size: 13px; color: var(--warn); }
+  details.more { border-top: 1px solid var(--sep); }
+  .lim + details.more, .ln + details.more { margin-top: 12px; }
+  details.more > summary { padding: 10px 0; }
+  details.more > summary span { min-width: 0; }
+  details.more > summary b { display: block; font-size: 14px; font-weight: 500; color: var(--ink); }
+  details.more > summary small { display: block; font-size: 12px; color: var(--mute); }
+  details.more[open] { padding-bottom: 8px; }
+  .panel > div > details.more:last-child:not([open]) > summary { padding-bottom: 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+  th { text-align: left; font-size: 12px; font-weight: 500; color: var(--mute); padding: 4px 0 6px; }
+  td { padding: 8px 0; border-top: 1px solid var(--sep); color: var(--ink); }
+  th.num, td.num { text-align: right; white-space: nowrap; padding-left: 16px; width: 1%; }
   td.dim { color: var(--mute); }
-  .nr { display: inline-block; min-width: 2.2em; color: var(--mute); font-variant-numeric: tabular-nums; }
-  .ln code { font-size: 11px; }
-  td code { font-size: 11px; overflow-wrap: anywhere; }
-  .alerts { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-  .alerts span { font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; border: 1px solid currentColor; }
-  .alerts .lvl-warn { color: var(--warn); }
-  .alerts .lvl-bad { color: var(--danger); }
-  .legend { margin: 4px 2px 0; font-size: 11px; color: var(--mute); }
-  @media (pointer: coarse) { .crumb button { min-height: 44px; } details.more > summary { padding: 12px 0; } }
+  td .tag { font-size: 12px; padding: 1px 8px; margin-left: 4px; }
+  .legend { margin: 4px 4px 0; font-size: 12px; color: var(--mute); }
+  @media (max-width: 767px) {
+    .lim-head b, .lim-head span, details.more > summary b { font-size: 16px; } .lim-sub, details.more > summary small, th { font-size: 13px; }
+    table { font-size: 14px; } .legend { font-size: 13px; } td { padding: 10px 0; }
+  }
 </style>
+<script src="shared/settings-nav.js"></script>
 <script src="shared/ios-nav.js" defer></script>
 </head>
-<body>
+<body class="settings-page">
 
 <header>
   <div class="bar">
     <a class="home" href="./"><img src="icon.svg" alt=""><span>mvs2</span></a>
     <span class="spacer"></span>
-    <a class="back" href="./">← Dashboard</a>
-    <button class="icon-btn" id="themeBtn" type="button" aria-label="Hell/Dunkel umschalten" title="Hell/Dunkel">🌙</button>
+    <a class="back" href="./">Dashboard</a>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Hell/Dunkel umschalten" title="Hell/Dunkel"></button>
   </div>
 </header>
 
@@ -83,17 +98,19 @@
       <div class="msg" id="loginMsg" hidden></div>
     </form>
     <div class="card" id="denied" hidden>
-      <h3>⛔ Kein Zugang</h3>
+      <h3>Kein Zugang</h3>
       <p class="note" id="deniedText">Dieser Bereich ist nur für globale Admins.</p>
       <a class="btn ghost" href="./">Zum Dashboard</a>
     </div>
   </section>
 
   <div id="page">
-    <div class="crumb"><span id="stamp">Admin / Nutzung · lädt …</span><button id="reload" type="button">Neu laden</button></div>
-    <div class="alerts" id="alerts" hidden></div>
-    <section class="panel" id="sb"><h2>Supabase (Free)</h2><div id="sbBody"><p class="ln">Lädt …</p></div></section>
-    <section class="panel" id="gh"><h2>GitHub (Free)</h2><div id="ghBody"><p class="ln">Lädt …</p></div></section>
+    <div class="page-head"><div><h1>Nutzung &amp; Limits</h1><p class="lead" id="stamp">Lädt …</p></div><button class="btn small" id="reload" type="button">Neu laden</button></div>
+    <div class="card state off" id="state" role="status"></div>
+    <div class="cols">
+      <section class="card panel" id="sb"><h2>Supabase <span class="tag">Free</span></h2><div id="sbBody"><p class="ln">Lädt …</p></div></section>
+      <section class="card panel" id="gh"><h2>GitHub <span class="tag">Free</span></h2><div id="ghBody"><p class="ln">Lädt …</p></div></section>
+    </div>
     <p class="legend">Grün bis 80 %, gelb ab 80 %, rot ab 95 %. Supabase pausiert ein Free-Projekt nach 7 Tagen ohne Aktivität.</p>
   </div>
 </main>
@@ -130,16 +147,20 @@ const MB = 1024 ** 2, GB = 1024 ** 3;
 const when = d => new Date(d).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' Uhr';
 
 const WARN = [];   // Limits ab 80 %, oben als Hinweis
-/* Eine Zeile je Limit: links Name, rechts "18 MB / 500 MB · 4 %", darunter Balken (grün, ab 80 % gelb, ab 95 % rot) */
-function meter({ label, used, limit, fmt = v => nf.format(v), tip = '', short = label }) {
+const INFO = '<svg class="info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.6v.1"/></svg>';
+/* Ein Limit: Name + Prozent, Balken (grün, ab 80 % gelb, ab 95 % rot), darunter „18 MB von 500 MB“ und rechts ein Zusatz.
+   tip = Erklärung zum Aufklappen (nicht nur per Hover, am Handy gäbe es sonst keine) */
+function meter({ label, used, limit, fmt = v => nf.format(v), tip = '', extra = '' }) {
   const pct = limit ? used / limit * 100 : 0;
   const lvl = pct >= 95 ? 'lvl-bad' : pct >= 80 ? 'lvl-warn' : '';
-  if (lvl) WARN.push({ label: short, pct, lvl });
+  if (lvl) WARN.push({ label, pct, lvl });
   const p = pct < 1 && used > 0 ? '< 1' : nf.format(Math.round(pct));
-  return `<div class="lim ${lvl}"${tip ? ` title="${esc(tip)}"` : ''}>
-    <div class="lim-head"><b>${esc(label)}</b><span>${esc(fmt(used))} / ${esc(fmt(limit))} · ${p} %</span></div>
-    <div class="lim-bar"><div class="lim-fill" style="width:${Math.min(100, pct).toFixed(2)}%"></div></div></div>`;
+  const body = `<span class="lim-in"><span class="lim-head"><b>${esc(label)}${tip ? INFO : ''}</b><span>${p} %</span></span>
+    <span class="lim-bar" style="display:block"><span class="lim-fill${used > 0 ? '' : ' zero'}" style="display:block;width:${Math.min(100, pct).toFixed(2)}%"></span></span>
+    <span class="lim-sub"><span>${esc(fmt(used))} von ${esc(fmt(limit))}</span>${extra ? `<i>${esc(extra)}</i>` : ''}</span></span>`;
+  return tip ? `<details class="lim ${lvl}"><summary>${body}</summary><p class="tip">${esc(tip)}</p></details>` : `<div class="lim ${lvl}">${body}</div>`;
 }
+const more = (title, sub, body) => `<details class="more fold"><summary><span><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</span></summary>${body}</details>`;
 const failed = (el, text) => { el.innerHTML = `<p class="ln">${esc(text)}</p>`; };
 const table = (head, rows) => `<table><thead><tr>${head.map((h, i) => `<th${i ? ' class="num"' : ''}>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`;
 
@@ -161,15 +182,15 @@ async function loadSupabase() {
     const row = (name, rows, size, code) => `<tr><td>${code ? `<code>${esc(name)}</code>` : esc(name)}</td><td class="num dim">${nf.format(rows)}</td><td class="num">${bytes(size)}</td></tr>`;
     $('sbBody').innerHTML =
       meter({ label: 'Datenbank', used: u.db_bytes, limit: 500 * MB, fmt: bytes, tip: 'Ab 500 MB schaltet Supabase die Datenbank auf nur lesen.' }) +
-      meter({ label: 'Storage', used: u.storage_bytes, limit: 1 * GB, fmt: bytes, tip: (u.buckets || []).map(b => `${b.id}: ${bytes(b.bytes)}`).join(', ') }) +
-      meter({ label: 'Aktive Konten (MAU)', used: u.mau, limit: 50000, tip: `${u.users} Konten insgesamt, gezählt: diesen Monat angemeldet` }) +
-      meter({ label: 'DB-Verbindungen', used: u.connections, limit: 60, tip: 'Gerade offen, inkl. Supabase-eigener Dienste' }) +
-      `<p class="ln">Größte Apps: ${byApp.filter(g => !g.name.startsWith('Supabase')).slice(0, 3).map(g => `${esc(g.name)} ${bytes(g.bytes)}`).join(' · ')}</p>
-      <p class="ln">Egress (5 GB), Edge Functions (500.000) und Realtime zählt nur Supabase: <a href="${SB_USAGE_URL}" target="_blank" rel="noopener">ansehen ↗</a></p>
-      <details class="more"><summary>Platz je App</summary>${table(['App', 'Zeilen', 'Größe'], byApp.map(g => row(g.name, g.rows, g.bytes)))}</details>
-      <details class="more"><summary>Alle ${nf.format(full.length)} Tabellen mit Daten</summary>${table(['Tabelle', 'Zeilen', 'Größe'], full.map(r => row(r.name, r.rows, r.bytes, true)))}</details>
-      ${empty.length ? `<details class="more"><summary>${nf.format(empty.length)} leere Tabelle${empty.length === 1 ? '' : 'n'}</summary><p class="ln">Meist Supabase-Funktionen, die keine App nutzt (z. B. MFA, SSO, Realtime). Jede belegt nur ein paar KB für Struktur und Indizes.</p>
-        <p class="ln"><code>${empty.map(r => esc(r.name)).join('</code> · <code>')}</code></p></details>` : ''}`;
+      meter({ label: 'Storage', used: u.storage_bytes, limit: 1 * GB, fmt: bytes, tip: 'Hochgeladene Dateien, z. B. Profilbilder.' + ((u.buckets || []).length ? ' ' + u.buckets.map(b => `${b.id}: ${bytes(b.bytes)}`).join(', ') + '.' : '') }) +
+      meter({ label: 'Aktive Konten', used: u.mau, limit: 50000, extra: `${u.users} insgesamt`, tip: 'Gezählt werden Konten, die sich diesen Monat angemeldet haben (MAU).' }) +
+      meter({ label: 'Verbindungen zur Datenbank', used: u.connections, limit: 60, tip: 'Gerade offen, inklusive der Dienste von Supabase selbst.' }) +
+      more('Platz je App', byApp.filter(g => !g.name.startsWith('Supabase')).slice(0, 2).map(g => `${esc(g.name)} ${bytes(g.bytes)}`).join(', '),
+        table(['App', 'Zeilen', 'Größe'], byApp.map(g => row(g.name, g.rows, g.bytes)))) +
+      more('Tabellen mit Daten', nf.format(full.length) + ' Tabellen', table(['Tabelle', 'Zeilen', 'Größe'], full.map(r => row(r.name, r.rows, r.bytes, true)))) +
+      (empty.length ? more('Leere Tabellen', nf.format(empty.length) + (empty.length === 1 ? ' Tabelle' : ' Tabellen'), `<p class="ln" style="margin-top:0">Meist Supabase-Funktionen, die keine App nutzt (z. B. MFA, SSO, Realtime). Jede belegt nur ein paar KB für Struktur und Indizes.</p>
+        <p class="ln"><code>${empty.map(r => esc(r.name)).join('</code> · <code>')}</code></p>`) : '') +
+      `<p class="ln" style="border-top:1px solid var(--sep);padding-top:10px;margin-top:0">Egress (5 GB), Edge Functions (500.000) und Realtime zählt nur Supabase selbst: <a href="${SB_USAGE_URL}" target="_blank" rel="noopener">dort ansehen</a></p>`;
     return u.at;
   } catch (e) { failed($('sbBody'), errText(e)); return null; }
 }
@@ -194,49 +215,57 @@ async function loadGithub() {
   const pages = repos.filter(r => r.pages);
   const time = s => new Date(s * 1000).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
   let html = g.token ? '' : `<p class="hint">Ohne Secret <code>GITHUB_USAGE_TOKEN</code> nur öffentliche Repos, keine Actions/Packages.</p>`;
-  if (g.actions) html += meter({ label: 'Actions-Minuten', used: g.actions.minutes, limit: g.actions.limit, tip: 'Nur private Repos zählen. Windows ×2, macOS ×10.' });
+  const reset = g.reset ? 'Reset ' + new Date(g.reset).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' }) : '';
+  if (g.actions) html += meter({ label: 'Actions-Minuten', used: g.actions.minutes, limit: g.actions.limit, extra: reset, tip: 'Nur private Repos zählen. Windows zählt doppelt, macOS zehnfach.' });
   // Speicher wie in GitHubs Warnmail: GB-Stunden bisher ÷ Stunden des ganzen Monats, steigt bis zum Reset
-  const reset = g.reset ? ' · Reset ' + new Date(g.reset).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' }) : '';
   const gb = v => (v / GB).toLocaleString('de-DE', { maximumFractionDigits: 2 }) + ' GB';   // wie GitHub: 0,45 GB / 0,5 GB
-  const store = (label, s, tip) => meter({ label: label + reset, short: label, used: s.gb * GB, limit: (s.limit_gb ?? 0.5) * GB, fmt: gb,
+  const store = (label, s, tip) => meter({ label, extra: reset, used: s.gb * GB, limit: (s.limit_gb ?? 0.5) * GB, fmt: gb,
     tip: `${tip} Verbraucht = Monatsanteil laut GitHub, steigt bis zum Reset. Aktuell belegt im Schnitt ${bytes(s.avg_gb * GB)}.` });
   if (g.actions_storage) html += store('Actions-Speicher', g.actions_storage, 'Artefakte und Logs aller Repos, auch öffentlicher.');
   if (g.packages) html += store('Packages-Speicher', g.packages, 'GitHub Packages (Container, npm …).');
-  if (pages.length) html += meter({ label: 'Pages-Größe (' + pages[0].name + ')', used: pages[0].size_kb * 1024, limit: 1 * GB, fmt: bytes,
-    tip: 'Größte von ' + pages.length + ' Seiten, Repo inkl. Verlauf. Limit gilt je Seite.' });
+  if (pages.length) html += meter({ label: 'Größte Pages-Seite', extra: pages[0].name, used: pages[0].size_kb * 1024, limit: 1 * GB, fmt: bytes,
+    tip: 'Größte von ' + pages.length + ' Seiten, gezählt wird das Repo mit Verlauf. Das Limit gilt je Seite.' });
   if (g.rate) {
     const used = g.rate.used ?? (g.rate.limit - g.rate.remaining);
-    html += meter({ label: 'API-Anfragen · Reset ' + time(g.rate.reset), short: 'GitHub-API-Anfragen', used, limit: g.rate.limit });
+    html += meter({ label: 'API-Anfragen', extra: 'Reset ' + time(g.rate.reset) + ' Uhr', used, limit: g.rate.limit });
   }
-  html += `<p class="ln">${nf.format(repos.length)} Repos, ${nf.format(priv.length)} privat${priv.length ? ': ' + priv.map(r => esc(r.name)).join(', ') : ''}.
-    Actions-Minuten zählen nur bei privaten Repos.${['billing', 'rate', 'repos'].filter(k => err[k] && (k !== 'billing' || g.token)).map(k => ' ' + esc(err[k])).join('')}</p>`;
   const sr = Object.entries(g.actions_storage?.by_repo || {}).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
-  if (sr.length) html += `<details class="more"><summary>Actions-Speicher je Repo</summary>${table(['Repo', 'Verbraucht'], sr.map(([n, v], i) =>
-    `<tr><td><span class="nr">${i + 1}.</span>${esc(n)}</td><td class="num">${bytes(v * GB)}</td></tr>`))}
-    <p class="ln">Aufräumen: Repo → Actions → Artefakte löschen, in Settings → Actions die Aufbewahrung kürzen oder bei <code>upload-artifact</code> <code>retention-days</code> setzen. Bereits Verbrauchtes zählt bis zum Reset.</p></details>`;
-  if (repos.length) html += `<details class="more"><summary>Repos nach Größe</summary>${table(['Repo', 'Größe'], repos.map((r, i) =>
-    `<tr><td><span class="nr">${i + 1}.</span><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.name)}</a>${r.private ? ' 🔒' : ''}${r.pages ? ' <span class="tag">Pages</span>' : ''}</td><td class="num">${bytes(r.size_kb * 1024)}</td></tr>`))}</details>`;
+  if (sr.length) html += more('Actions-Speicher je Repo', esc(sr[0][0]) + ' ' + bytes(sr[0][1] * GB), table(['Repo', 'Verbraucht'], sr.map(([n, v]) =>
+    `<tr><td>${esc(n)}</td><td class="num">${bytes(v * GB)}</td></tr>`)) + `
+    <p class="ln">Aufräumen: Repo → Actions → Artefakte löschen, in Settings → Actions die Aufbewahrung kürzen oder bei <code>upload-artifact</code> <code>retention-days</code> setzen. Bereits Verbrauchtes zählt bis zum Reset.</p>`);
+  if (repos.length) html += more('Repos nach Größe', `${nf.format(repos.length)} Repos, ${nf.format(priv.length)} privat`, table(['Repo', 'Größe'], repos.map(r =>
+    `<tr><td><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.name)}</a>${r.private ? ' <span class="tag">privat</span>' : ''}${r.pages ? ' <span class="tag">Pages</span>' : ''}</td><td class="num">${bytes(r.size_kb * 1024)}</td></tr>`)));
+  const notes = ['billing', 'rate', 'repos'].filter(k => err[k] && (k !== 'billing' || g.token)).map(k => esc(err[k]));
+  if (notes.length) html += `<p class="hint">${notes.join('<br>')}</p>`;
   $('ghBody').innerHTML = html;
   return g.at;
 }
 
+// Ampel oben: alles gut, oder welche Limits knapp werden
+const SIGN = { ok: '<path d="m8 12.5 2.7 2.7L16 9.5"/><circle cx="12" cy="12" r="9"/>', warn: '<path d="M12 8v5M12 16.3v.1"/><circle cx="12" cy="12" r="9"/>' };
+function paintState(ok, part) {
+  const el = $('state'), w = WARN.sort((x, y) => y.pct - x.pct);
+  const text = w.length ? [w.length === 1 ? 'Ein Limit wird knapp' : `${w.length} Limits werden knapp`, w.map(x => `${x.label} bei ${nf.format(Math.round(x.pct))} %`).join(', ')]
+    : !ok ? ['Keine Daten', 'Nutzung konnte nicht geladen werden.'] : part ? ['Nur teilweise geladen', 'Was da ist, liegt unter 80 %.'] : ['Alles im grünen Bereich', 'Kein Limit über 80 %.'];
+  el.className = 'card state ' + (w.length ? w[0].lvl : !ok || part ? 'off' : '');
+  el.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${SIGN[w.length || !ok || part ? 'warn' : 'ok']}</svg><div><b>${esc(text[0])}</b><small>${esc(text[1])}</small></div>`;
+}
 async function loadAll() {
-  $('reload').disabled = true; $('stamp').textContent = 'Admin / Nutzung · lädt …';
+  $('reload').disabled = true; $('stamp').textContent = 'Lädt …';
+  if (!$('state').innerHTML) $('state').innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg><div><b>Limits werden geprüft</b><small>Supabase und GitHub</small></div>`;
   WARN.length = 0;
   const [a, b] = await Promise.all([loadSupabase(), loadGithub()]);
-  $('alerts').hidden = !WARN.length;
-  $('alerts').innerHTML = WARN.sort((x, y) => y.pct - x.pct).map(w => `<span class="${w.lvl}">${esc(w.label)} bei ${nf.format(Math.round(w.pct))} %</span>`).join('');
+  paintState(a || b, !a || !b);
   const at = a || b, d = new Date();
-  const month = d.toLocaleDateString('de-DE', { month: 'short' }).replace('.', '');
   const last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
-  $('stamp').textContent = 'Admin / Nutzung · ' + (at ? 'Stand ' + when(at) : 'keine Daten') + ` · Zeitraum 1.–${last}. ${month}`;
+  $('stamp').textContent = (at ? 'Stand ' + when(at) : 'Keine Daten') + ` · 1. bis ${last}. ${d.toLocaleDateString('de-DE', { month: 'long' })}`;
   $('reload').disabled = false;
 }
 
 /* ---------------- Darstellung ---------------- */
 function applyTheme(t, save) {
   document.documentElement.setAttribute('data-theme', t);
-  $('themeBtn').textContent = t === 'dark' ? '☀️' : '🌙';
+  $('themeBtn').innerHTML = SettingsNav.ICONS[t === 'dark' ? 'sun' : 'moon'];
   document.querySelector('meta[name="theme-color"]').setAttribute('content', t === 'dark' ? '#000000' : '#f2f2f7');
   if (save) { try { localStorage.setItem('overall-theme', t); } catch (e) {} }
 }

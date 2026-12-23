@@ -173,6 +173,16 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
   .toggles:has(.ord) { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
   .bar .home, .back { position: relative; } .bar .home::after, .back::after { content: ""; position: absolute; inset: -7px -2px; }
 }
+/* Kopf der Seiten Nutzung und Farben: Titel, Stand, „Neu laden“ */
+.page-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 20px 4px 14px; }
+.page-head h1 { margin: 0 0 2px; } .page-head .lead { margin: 0; }
+.page-head .btn { flex: none; background: var(--card); box-shadow: var(--shadow); color: var(--p1); }
+/* Aufklappbare Zeile mit Pfeil rechts */
+details.fold > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 12px; }
+details.fold > summary::-webkit-details-marker { display: none; }
+details.fold > summary::after { content: ""; flex: none; width: 8px; height: 8px; margin: -4px 4px 0 auto; border-right: 2px solid var(--mute); border-bottom: 2px solid var(--mute); opacity: .7; transform: rotate(45deg); transition: transform .15s; }
+details.fold[open] > summary::after { transform: translateY(4px) rotate(225deg); }
+@media (prefers-reduced-motion: reduce) { details.fold > summary::after { transition: none; } }
 /* Status-Punkt statt Emoji (Cloud-Sync, Quellen) */
 .dot { display: inline-block; width: 9px; height: 9px; margin-right: 7px; border-radius: 50%; background: var(--toggle-off); }
 .dot.ok { background: var(--toggle-on); } .dot.bad { background: var(--danger); }

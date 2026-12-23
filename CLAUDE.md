@@ -21,7 +21,7 @@ Kein Build, kein npm: reines HTML/CSS/JS, supabase-js per CDN. Sprache in UI, Ko
 | `konto.html` | Kontoeinstellungen (Profil, Passwort, Kacheln ein/aus, App-Bereiche) |
 | `admin.html` | Verwaltung (Nutzer, App-Zugriffe, Streak-Übersicht, TravelBase-Admin), Edge Function `overall-admin` |
 | `usage.html` | Nutzung/Datenbankgröße (`overall_usage`, Edge Function `overall-usage`) |
-| `colors.html` | Farbübersicht |
+| `colors.html` | Farben der Apps: liest die Farb-Variablen (hell/dunkel) live aus den veröffentlichten Seiten aller `PROJECTS`, Suche, Tippen kopiert |
 | `shared/projects.js` | **Projektliste `PROJECTS`** – neues Projekt = Eintrag kopieren (Felder im Kopfkommentar) |
 | `shared/tokens.css` | **Design-Tokens** (hell + dunkel) für alle Root-Seiten, vor `hub.css`/Seiten-CSS einbinden |
 | `shared/hub.css` | gemeinsames CSS für konto/admin/usage (ohne Tokens) |
@@ -52,7 +52,7 @@ Kein Build, kein npm: reines HTML/CSS/JS, supabase-js per CDN. Sprache in UI, Ko
 - Flächen: `--bg #f2f2f7`, `--card #fff`, `--well`, `--hover`, `--line`, `--sep`.
 - Text: `--ink #1c1c1e`, `--text #3a3a3c`, `--mute #6c6c70`.
 - Akzent Dashboard Blau: `--p1 #0066cc`, `--p1-soft #e6f0fd`, `--on-p1 #fff`.
-- Status: `--ok`, `--ok-soft`, `--danger`, `--danger-soft`; Schalter `--toggle-off`, `--toggle-on`.
+- Status: `--ok`, `--ok-soft`, `--warn`, `--danger`, `--danger-soft`; Schalter `--toggle-off`, `--toggle-on`.
 - `--radius 18px`, `--radius-s 12px`, `--shadow`, `--font` (Systemschrift/SF).
 - Aliasse für `ios-nav.js`: `--border`, `--accent`, `--card-hover`, `--muted`.
 - Dark Mode: Theme in `localStorage['overall-theme']` (app-übergreifend), Selektor in tokens.css `[data-theme="dark"]`.
