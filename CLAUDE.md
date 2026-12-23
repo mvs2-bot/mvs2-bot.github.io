@@ -27,7 +27,7 @@ Kein Build, kein npm: reines HTML/CSS/JS, supabase-js per CDN. Sprache in UI, Ko
 | `shared/hub.css` | gemeinsames CSS für konto/admin/usage (ohne Tokens) |
 | `shared/overall-account.js` | Kopie aus `supabase-core/shared/` (Profil/Passwort-Modul), **ausgelieferte Datei** für alle Apps (`/shared/overall-account.js`). Nur im Original ändern, dann hierher kopieren. |
 | `shared/ios-nav.js` | **Einzige** iOS-Navigationsleiste; alle Apps laden `/shared/ios-nav.js` (nur Zuhause hat eine Kopie) |
-| `shared/settings-nav.js` | Seitennavigation der Einstellungsseiten (`SettingsNav.build`, `<section class="pane">`) |
+| `shared/settings-nav.js` | Seitennavigation der Einstellungsseiten (`SettingsNav.build`, `<section class="pane">`); am Handy zwei Ebenen: Liste → Bereich (`body[data-view]`, Zurück im Kopf, kein seitliches Scrollen) |
 | `shared/streak.js`, `shared/streak.css` | Streak-Client (Chip, Dialog, Cache `localStorage streak:<uid>`), Doku `docs/STREAK.md` |
 | `shared/feedback.js` | Rückmeldung auf konto/admin: Puls + Häkchen bei Erfolg, Lade-Kreis am Absende-Knopf; Seiten rufen in `msg()` `Feedback.done(ok)` |
 | `docs/OPTIMIERUNG.md` | Gruppen aller Repos (Verbund · öffentliche Einzel-Apps · eigenständig · privat) + Backlog offen/erledigt |

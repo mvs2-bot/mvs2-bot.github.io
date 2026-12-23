@@ -137,27 +137,7 @@ body.settings-page .wrap, body.settings-page .bar { max-width: 1040px; }
 .switch .ord button { -webkit-appearance: none; appearance: none; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: var(--well); color: var(--ink); display: grid; place-items: center; cursor: pointer; touch-action: manipulation; }
 .switch .ord button[aria-disabled] { opacity: .3; cursor: default; }
 
-@media (max-width: 860px) {
-  .settings { display: block; margin-top: 16px; }
-  .side { display: contents; }
-  .side .lead { margin-bottom: 10px; }
-  /* Bereiche als waagerechte Leiste, klebt unter dem Kopf */
-  .snav { position: sticky; top: calc(57px + env(safe-area-inset-top, 0px)); z-index: 5; display: flex; gap: 6px; margin: 0 -16px 16px; padding: 8px 16px; overflow-x: auto; scrollbar-width: none; background: color-mix(in srgb, var(--bg) 88%, transparent); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
-  .snav::-webkit-scrollbar { display: none; }
-  .snav-group { display: contents; }
-  .snav-title { display: none; }
-  .snav a[aria-current="page"] { box-shadow: inset 0 0 0 1.5px var(--p1); }
-  .snav a.feature { margin-bottom: 0; }
-  .snav a.feature small { display: none; }
-  .snav a { flex: none; min-height: 36px; padding: 4px 12px 4px 5px; border-radius: 999px; background: var(--card); box-shadow: var(--shadow); font-size: 13px; gap: 7px; }
-  .snav a .ti { width: 26px; height: 26px; border-radius: 50%; }
-  .snav a .ti svg { width: 15px; height: 15px; }
-  .side-foot { display: none; }
-  .pane-head h2 { font-size: 20px; }
-  .card, .pane { scroll-margin-top: calc(125px + env(safe-area-inset-top, 0px)); }
-}
-.settings > footer { display: none; }
-@media (max-width: 860px) { .settings > footer { display: flex; } }
+@media (min-width: 768px) and (max-width: 1023px) { .settings { grid-template-columns: 210px minmax(0, 1fr); gap: 24px; } }
 .toggles .qi { flex: none; width: 26px; height: 26px; border-radius: 7px; background: var(--well); display: grid; place-items: center; color: var(--ink); }
 .toggles .qi svg { width: 16px; height: 16px; }
 .toggles .qi .ic { fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
@@ -193,10 +173,97 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
   .toggles:has(.ord) { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
   .bar .home, .back { position: relative; } .bar .home::after, .back::after { content: ""; position: absolute; inset: -7px -2px; }
 }
+/* Status-Punkt statt Emoji (Cloud-Sync, Quellen) */
+.dot { display: inline-block; width: 9px; height: 9px; margin-right: 7px; border-radius: 50%; background: var(--toggle-off); }
+.dot.ok { background: var(--toggle-on); } .dot.bad { background: var(--danger); }
+.src { display: block; padding-top: 4px; }
+/* Kopf der Einstellungsseiten: Zurück mit Pfeil, Linien-Symbol für Hell/Dunkel */
+.settings-page .back { display: inline-flex; align-items: center; gap: 6px; }
+.settings-page .back::before { content: ""; width: 7px; height: 7px; margin-left: 2px; border-left: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); }
+.settings-page .icon-btn svg { width: 19px; height: 19px; }
+.settings-page .up, .only-phone, .sort-btn { display: none; }
+.settings-page .card > h4:first-child, .settings-page .card > :first-child > h4:first-child { margin-top: 0; }
+.settings-page .card > .row:first-child { padding-top: 2px; }
+/* Konto-Modul (overall-account.js) auf der Seite an die übrigen Felder und Knöpfe angleichen */
+.oa-dialog.oa-inline label { font-size: 12px; font-weight: 500; }
+.oa-dialog.oa-inline input, .oa-dialog.oa-inline select { background: var(--well); border: 0; border-radius: 10px; font-weight: 400; min-height: 44px; }
+.oa-inline .oa-btn { border: 0; border-radius: 10px; min-height: 40px; padding: 9px 16px; font-size: 14px; font-weight: 600; }
+.oa-inline .oa-ghost { background: var(--well); color: var(--ink); border: 0; border-radius: 10px; font-size: 14px; font-weight: 600; }
+.oa-inline .oa-note { font-size: 13px; }
+.oa-inline .oa-note:has(+ .oa-photo) { display: none; }
+
+/* ---------- Einstellungsseiten am Handy: Liste → Bereich (body[data-view], shared/settings-nav.js) ---------- */
+@media (max-width: 767px) {
+  body.settings-page { font-size: 15px; }
+  .settings-page .wrap { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+  .settings { display: block; margin-top: 16px; }
+  body[data-view="list"] .panes, body[data-view="pane"] .side { display: none; }
+  .only-phone { display: revert; } .only-wide { display: none !important; }
+
+  /* Kopf: links zurück, rechts Hell/Dunkel */
+  .settings-page .bar { padding: 6px 16px; }
+  .settings-page .back { order: -1; min-height: 44px; margin-left: -4px; padding: 0 8px 0 2px; background: none; box-shadow: none; font-size: 16px; font-weight: 500; }
+  .settings-page .back::before { width: 10px; height: 10px; border-width: 2.4px; margin-left: 4px; }
+  .settings-page .bar .home { display: none; }
+  body[data-view="pane"] .up { display: inline-flex; } body[data-view="pane"] #backLink { display: none; }
+
+  /* Liste der Bereiche: weiße Gruppen mit Symbol, Name und Pfeil */
+  .side { position: static; }
+  .side h1 { margin: 4px 4px 2px; }
+  .side .lead { margin: 0 4px 20px; }
+  .snav-group + .snav-group { margin-top: 24px; }
+  .snav-title { margin: 0 16px 6px; font-size: 13px; }
+  .snav-items { border-radius: var(--radius); background: var(--card); box-shadow: var(--shadow); overflow: hidden; }
+  .snav a, .snav a.feature { position: relative; min-height: 52px; margin: 0; padding: 8px 16px; gap: 14px; border-radius: 0; background: none; box-shadow: none; font-size: 16px; font-weight: 400; }
+  .snav a:active { background: var(--hover); }
+  .snav a + a::before { content: ""; position: absolute; top: 0; right: 0; left: 60px; border-top: 1px solid var(--sep); }
+  .snav a > span:not(.ti) { flex: 1; min-width: 0; }
+  .snav a.feature small { font-size: 13px; font-weight: 400; }
+  .snav a::after { content: ""; flex: none; width: 8px; height: 8px; border-right: 2px solid var(--mute); border-top: 2px solid var(--mute); opacity: .6; transform: rotate(45deg); }
+  .snav a .ti { width: 30px; height: 30px; }
+  .side-foot { margin-top: 24px; }
+  .side-foot .btn { width: 100%; min-height: 52px; border-radius: var(--radius); background: var(--card); box-shadow: var(--shadow); color: var(--danger); font-size: 16px; }
+
+  /* Ein Bereich */
+  .pane { animation: pane-in .18s ease-out; }
+  .pane-head { margin: 4px 4px 16px; }
+  .pane-head h2 { font-size: 22px; }
+  .card, .pane { scroll-margin-top: calc(72px + env(safe-area-inset-top, 0px)); }
+  .settings .card { padding: 16px; margin-bottom: 12px; }
+  .settings .card h3 { font-size: 16px; }
+  .settings .card h4 { margin: 24px 0 6px; font-size: 15px; }
+  .settings .note, .oa-inline .oa-note { font-size: 13px; line-height: 1.45; }
+  .card-label { margin: 24px 16px 8px; font-size: 13px; }
+  .row b, .switch b, ul.plain li, ul.applist li b, .app-line b { font-size: 16px; }
+  .row small, .switch small, ul.plain li span, ul.applist li small, ul.applist li small b, .chip { font-size: 13px; }
+  .row { flex-wrap: nowrap; padding: 12px 0; } .row > div:first-child { min-width: 0; }
+  .row:has(> .switch, > .btn:not(.ghost)) { flex-wrap: wrap; }
+  .row:has(> .switch) > .switch { flex-basis: 100% !important; }
+  .row > input[type=time]:disabled { display: none; }
+  .row > .seg, .row > .btn { flex: none; }
+  .switch { padding: 12px 0; }
+  .settings .card > .row:first-child { padding-top: 0; } .settings .card > .row:nth-last-child(1 of .row, .msg:not([hidden])) { padding-bottom: 0; }
+  .toggles, .toggles:has(.ord) { grid-template-columns: minmax(0, 1fr); }
+  .toggles .switch:last-child { border-bottom: 0; padding-bottom: 0; }
+  label.field { max-width: none; } label.field, .oa-dialog.oa-inline label, .grid label { font-size: 13px; }
+  .oa-inline .oa-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .oa-inline .oa-btn, form.stack > .btn { width: 100%; min-height: 48px; font-size: 16px; }
+  .oa-inline .oa-ghost { font-size: 15px; } .oa-inline #oaReset { width: 100%; min-height: 48px; }
+  .oa-inline .oa-photo { margin-top: 0; } .oa-inline .oa-ava { width: 76px; height: 76px; font-size: 2.2rem; }
+  .btn { font-size: 15px; } .btn.small { font-size: 14px; }
+  .home-tag { font-size: 12px; }
+  ul.plain:not(.applist) li { align-items: center; padding: 0; } ul.plain:not(.applist) a { flex: 1; padding: 12px 0; text-decoration: none; }
+  /* Rückmeldung bleibt auch in langen Karten im Bild (über der iOS-Leiste) */
+  .settings .msg, .oa-inline .oa-msg { position: sticky; bottom: calc(72px + env(safe-area-inset-bottom, 0px)); z-index: 2; font-size: 14px; pointer-events: none; }
+  /* Reihenfolge der Apps: Pfeile erst nach „Reihenfolge ändern“, dann statt der Schalter */
+  .sort-btn { display: block; width: 100%; margin-bottom: 4px; }
+  [data-apps]:not(.sorting) .ord, [data-apps].sorting .switch input { display: none; }
+}
+@keyframes pane-in { from { opacity: 0; transform: translateY(6px); } }
 /* Dialoge: einheitlicher Hintergrund (--scrim aus tokens.css), kurz einblenden; Listen scrollen nicht in die Seite durch */
 dialog::backdrop { background: var(--scrim); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
 dialog[open], dialog[open]::backdrop { transition: opacity .15s ease-out, transform .15s ease-out; }
 @starting-style { dialog[open] { opacity: 0; transform: translateY(8px) scale(.98); } dialog[open]::backdrop { opacity: 0; } }
 dialog, .snav { overscroll-behavior: contain; }
-@media (prefers-reduced-motion: reduce) { .did, .btn:disabled[aria-busy="true"]::after { animation: none; } dialog[open], dialog[open]::backdrop { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .did, .pane, .btn:disabled[aria-busy="true"]::after { animation: none; } dialog[open], dialog[open]::backdrop { transition: none; } }
 @media (prefers-reduced-transparency: reduce) { dialog::backdrop { -webkit-backdrop-filter: none; backdrop-filter: none; } }

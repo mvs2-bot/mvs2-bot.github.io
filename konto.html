@@ -31,8 +31,8 @@
   <div class="bar">
     <a class="home" href="./"><img src="icon.svg" alt=""><span>mvs2</span></a>
     <span class="spacer"></span>
-    <a class="back" id="backLink" href="./">← Dashboard</a>
-    <button class="icon-btn" id="themeBtn" type="button" aria-label="Hell/Dunkel umschalten" title="Hell/Dunkel">🌙</button>
+    <a class="back" id="backLink" href="./">Dashboard</a>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Hell/Dunkel umschalten" title="Hell/Dunkel"></button>
   </div>
 </header>
 
@@ -89,10 +89,6 @@
       <div id="appCards" style="display:contents"></div>
     </div>
 
-    <footer>
-      <span id="footWho"></span>
-      <button class="btn ghost" type="button" data-logout>Abmelden</button>
-    </footer>
   </div>
 </main>
 
@@ -102,7 +98,8 @@ const sb = window.supabase ? window.supabase.createClient(CORE.url, CORE.key, { 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const check = ({ data, error }) => { if (error) throw error; return data; };
-function msg(el, text, ok) { el.textContent = text || ''; el.className = 'msg' + (ok ? ' ok' : ''); el.hidden = !text; if (text && window.Feedback) Feedback.done(ok); }
+function msg(el, text, ok) { el.textContent = text || ''; el.className = 'msg' + (ok ? ' ok' : ''); el.hidden = !text; if (text && window.Feedback) Feedback.done(ok);
+  clearTimeout(el._t); if (text && ok) el._t = setTimeout(() => { el.hidden = true; }, 4000); } // Erfolg blendet sich aus, verdeckt am Handy sonst Zeilen
 function errText(e) {
   const m = String(e && (e.message || e));
   if (/invalid login credentials/i.test(m)) return 'E-Mail oder Passwort ist falsch.';
@@ -126,13 +123,13 @@ const FROM = {
   microtrack: { label: 'MicroTrack', url: '/MicroTrack/' },
 };
 const from = FROM[new URLSearchParams(location.search).get('from')] || FROM.dashboard;
-$('backLink').textContent = '← ' + from.label;
+$('backLink').textContent = from.label;
 $('backLink').href = from.url;
 
 /* ---------------- Darstellung (global, alle Seiten auf dieser Domain) ---------------- */
 function applyTheme(t, save) {
   document.documentElement.setAttribute('data-theme', t);
-  $('themeBtn').textContent = t === 'dark' ? '☀️' : '🌙';
+  $('themeBtn').innerHTML = SettingsNav.ICONS[t === 'dark' ? 'sun' : 'moon'];
   document.querySelector('meta[name="theme-color"]').setAttribute('content', t === 'dark' ? '#000000' : '#f2f2f7');
   document.querySelectorAll('[data-theme-set]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.themeSet === t)));
   if (save) { try { localStorage.setItem('overall-theme', t); } catch (e) {} }
@@ -159,6 +156,7 @@ const appIcon = (id, name) => {
   const p = PROJECTS.find(x => x.app === id);
   return Object.assign({ label: name }, id === 'dashboard' ? { img: 'icon.svg', color: '#1c1c1e' } : p ? { img: p.img, color: p.color } : { icon: 'apps', color: '#64748b' });
 };
+const dot = c => `<i class="dot ${c}"></i>`; // Status-Punkt (hub.css)
 const roleText = role => `Deine Rolle: <b>${esc(ROLE_LABEL[role] || role)}</b>`;
 
 function appPane(app, role) {
@@ -190,9 +188,9 @@ async function questlogCard(card, user) {
     <h4>Grundregeln</h4>
     <p class="note">Seit Spielbeginn festgelegt.</p>
     <div class="chips">
-      <span class="chip">🗓️ Spielbeginn ${fmt(p.game_started_at)}</span>
-      <span class="chip">🤝 Starthilfe: ${p.starthilfe ? 'Ja' : 'Nein'}</span>
-      <span class="chip">💀 Hardcore Mode: ${p.hardcore ? 'Ja' : 'Nein'}</span>
+      <span class="chip">Spielbeginn ${fmt(p.game_started_at)}</span>
+      <span class="chip">Starthilfe: ${p.starthilfe ? 'Ja' : 'Nein'}</span>
+      <span class="chip">Hardcore Mode: ${p.hardcore ? 'Ja' : 'Nein'}</span>
     </div>
     <div class="msg" hidden></div>`;
   const out = box.querySelector('.msg');
@@ -200,13 +198,13 @@ async function questlogCard(card, user) {
   box.querySelector('#qlNameForm').addEventListener('submit', async e => {
     e.preventDefault();
     const b = e.target.querySelector('.btn'); b.disabled = true; msg(out, '');
-    try { await save({ player_name: box.querySelector('#qlName').value.trim() }); msg(out, '✅ Gespeichert.', true); }
+    try { await save({ player_name: box.querySelector('#qlName').value.trim() }); msg(out, 'Gespeichert.', true); }
     catch (err) { msg(out, errText(err)); }
     finally { b.disabled = false; }
   });
   box.querySelectorAll('[data-ql]').forEach(cb => cb.addEventListener('change', async () => {
     msg(out, '');
-    try { await save({ [cb.dataset.ql]: cb.checked }); msg(out, '✅ Gespeichert.', true); }
+    try { await save({ [cb.dataset.ql]: cb.checked }); msg(out, 'Gespeichert.', true); }
     catch (err) { cb.checked = !cb.checked; msg(out, errText(err)); }
   }));
 }
@@ -240,15 +238,16 @@ async function dashboardVisibility(box) {
   const apps = () => PROJECTS.filter(it => !it.app || myApps.includes(it.app)).sort((a, b) => rank(a) - rank(b)).map(it => ({
     key: it.url, group: it.badge || '', name: it.name, desc: it.badge ? 'Mit Login' : 'Ohne Login', icon: SettingsNav.tile({ label: it.name, img: it.img, color: it.color }),
   }));
+  const sorting = () => !!box.querySelector('[data-apps].sorting'); // nur am Handy: Pfeile statt Schalter
   const list = (title, note, rows, move) => `
     <p class="card-label">${title}</p>
-    <div class="card"><p class="note">${note}</p><div class="toggles">${rows.map((r, i) => `
+    <div class="card"><p class="note">${note}</p>${move ? `<button class="btn ghost sort-btn" type="button" data-sort>${sorting() ? 'Fertig' : 'Reihenfolge ändern'}</button>` : ''}<div class="toggles">${rows.map((r, i) => `
       <label class="switch"><input type="checkbox" data-hide="${esc(r.key)}"${hidden.includes(r.key) ? '' : ' checked'}>
         <span>${r.icon}<span><b>${esc(r.name)}</b>${r.desc ? `<small>${esc(r.desc)}</small>` : ''}</span>${move ? `<span class="ord">
           <button type="button" data-move="-1" aria-label="${esc(r.name)} nach vorne"${rows[i - 1] && rows[i - 1].group === r.group ? '' : ' aria-disabled="true"'}>${UP}</button>
           <button type="button" data-move="1" aria-label="${esc(r.name)} nach hinten"${rows[i + 1] && rows[i + 1].group === r.group ? '' : ' aria-disabled="true"'}>${DOWN}</button></span>` : ''}</span></label>`).join('')}</div>
       <div class="msg" hidden></div></div>`;
-  const paintApps = () => { box.querySelector('[data-apps]').innerHTML = list('Apps', 'Ausgeschaltete Apps erscheinen nicht im Dashboard und nicht in der Suche. Mit den Pfeilen änderst du die Reihenfolge innerhalb von „Mit Login“ und „Ohne Login“.', apps(), true); };
+  const paintApps = () => { box.querySelector('[data-apps]').innerHTML = list('Apps', 'Ausgeschaltete Apps erscheinen nicht im Dashboard und nicht in der Suche.<span class="only-wide"> Mit den Pfeilen änderst du die Reihenfolge innerhalb von „Mit Login“ und „Ohne Login“.</span>', apps(), true); };
   box.innerHTML = viewCard(meta.dash_view) + '<div data-apps></div>'
     + list('Schnellzugriff', 'Welche Links im Schnellzugriff stehen.', items('[aria-labelledby="quickH"] .quick > a'))
     + list('Mini-Tools', 'Welche Mini-Tools angezeigt werden.', items('[aria-labelledby="toolsH"] .quick > button'));
@@ -263,7 +262,13 @@ async function dashboardVisibility(box) {
     catch (err) { hidden = before; cb.checked = !cb.checked; msg(out, errText(err)); }
   });
   box.addEventListener('click', async e => {
-    if (!e.target.closest('.ord')) return;
+    const sort = e.target.closest('[data-sort]');
+    if (sort) { sort.textContent = sort.closest('[data-apps]').classList.toggle('sorting') ? 'Fertig' : 'Reihenfolge ändern'; return; }
+    if (!e.target.closest('.ord')) {
+      // Beim Sortieren sind die Schalter ausgeblendet, Tippen auf den Namen darf sie nicht umlegen
+      if (e.target.closest('[data-apps].sorting .switch') && matchMedia('(max-width: 767px)').matches) e.preventDefault();
+      return;
+    }
     e.preventDefault(); // Tippen auf/zwischen die Pfeile legt nie den Schalter im selben Label um
     const b = e.target.closest('[data-move]'); if (!b || b.getAttribute('aria-disabled')) return;
     const key = b.closest('.switch').querySelector('[data-hide]').dataset.hide, dir = +b.dataset.move;
@@ -377,10 +382,10 @@ async function migralogCard(card, user) {
   const last = data && data[0] ? new Date(data[0].entry_date + 'T00:00').toLocaleDateString('de-DE') : '–';
   box.innerHTML = `
     <div class="row">
-      <div><b>${error ? '🔴 Datenbank nicht erreichbar' : '🟢 Cloud-Sync verbunden'}</b><small>${error ? esc(errText(error)) : `Antwort in ${ms} ms · ${count ?? 0} Einträge · letzter am ${last}`}</small></div>
+      <div><b>${error ? dot('bad') + 'Datenbank nicht erreichbar' : dot('ok') + 'Cloud-Sync verbunden'}</b><small>${error ? esc(errText(error)) : `Antwort in ${ms} ms · ${count ?? 0} Einträge · letzter am ${last}`}</small></div>
     </div>
     <div class="row">
-      <div><b>Auf diesem Gerät</b><small>${waiting ? `⏳ ${waiting} offline erfasste ${waiting === 1 ? 'Eintrag wartet' : 'Einträge warten'} auf die Übertragung. Öffne den KopfschmerzTracker mit Internet, dann wird automatisch nachgeschickt.` : 'Alles übertragen, nichts wartet.'}</small></div>
+      <div><b>Auf diesem Gerät</b><small>${waiting ? `${waiting} offline erfasste ${waiting === 1 ? 'Eintrag wartet' : 'Einträge warten'} auf die Übertragung. Öffne den KopfschmerzTracker mit Internet, dann wird automatisch nachgeschickt.` : 'Alles übertragen, nichts wartet.'}</small></div>
     </div>
     <p class="note" style="margin:12px 0 0">Deine Einträge sind privat. Niemand sonst sieht sie, auch Admins nicht. Name, Profilbild und Hell/Dunkel übernimmt der KopfschmerzTracker aus diesem Konto.</p>`;
 }
@@ -397,10 +402,10 @@ async function jobtrackerCard(card, user) {
   const all = data || [], archived = all.filter(x => x.archived_at).length;
   box.innerHTML = `
     <div class="row">
-      <div><b>${error ? '🔴 Datenbank nicht erreichbar' : '🟢 Cloud-Sync verbunden'}</b><small>${error ? esc(errText(error)) : `Antwort in ${ms} ms · ${all.length - archived} aktive ${all.length - archived === 1 ? 'Bewerbung' : 'Bewerbungen'} · ${archived} im Archiv`}</small></div>
+      <div><b>${error ? dot('bad') + 'Datenbank nicht erreichbar' : dot('ok') + 'Cloud-Sync verbunden'}</b><small>${error ? esc(errText(error)) : `Antwort in ${ms} ms · ${all.length - archived} aktive ${all.length - archived === 1 ? 'Bewerbung' : 'Bewerbungen'} · ${archived} im Archiv`}</small></div>
     </div>
     <div class="row">
-      <div><b>Auf diesem Gerät</b><small>${waiting ? `⏳ ${waiting} offline ${waiting === 1 ? 'gemachte Änderung wartet' : 'gemachte Änderungen warten'} auf die Übertragung. Öffne den Job Tracker mit Internet, dann wird automatisch nachgeschickt.` : 'Alles übertragen, nichts wartet.'}</small></div>
+      <div><b>Auf diesem Gerät</b><small>${waiting ? `${waiting} offline ${waiting === 1 ? 'gemachte Änderung wartet' : 'gemachte Änderungen warten'} auf die Übertragung. Öffne den Job Tracker mit Internet, dann wird automatisch nachgeschickt.` : 'Alles übertragen, nichts wartet.'}</small></div>
     </div>
     <p class="note" style="margin:12px 0 0">Deine Bewerbungen sind privat. Niemand sonst sieht sie, auch Admins nicht. Passwörter für Bewerberportale speichert der Job Tracker nicht. Name, Profilbild und Hell/Dunkel übernimmt er aus diesem Konto.</p>`;
 }
@@ -421,17 +426,17 @@ async function yearinpixelsCard(card, user) {
   try { waiting = Object.keys(JSON.parse(localStorage.getItem('yearinpixels-queue-' + user.id)) || {}).length; } catch (e) {}
   try { cache = JSON.parse(localStorage.getItem('yearinpixels-cache-' + user.id)); } catch (e) {}
   const error = settings.error || acc.find(r => r.error)?.error;
-  const srcRows = SRC.map((s, i) => `${acc[i].data === true ? '🟢' : '⚪️'} ${s[0]}: ${acc[i].data === true ? 'verbunden' : 'kein Zugang'}`)
-    .concat('🟢 TravelBase: deine eigenen und geteilten Reisen').join('<br>');
+  const srcRows = SRC.map((s, i) => `${dot(acc[i].data === true ? 'ok' : '')}${s[0]}: ${acc[i].data === true ? 'verbunden' : 'kein Zugang'}`)
+    .concat(dot('ok') + 'TravelBase: deine eigenen und geteilten Reisen').map(x => `<span class="src">${x}</span>`).join('');
   box.innerHTML = `
     <div class="row">
-      <div><b>${error ? '🔴 Datenbank nicht erreichbar' : '🟢 Cloud-Sync verbunden'}</b><small>${error ? esc(errText(error)) : `Antwort in ${ms} ms · ${settings.data ? 'Ebenen zuletzt geändert am ' + new Date(settings.data.updated_at).toLocaleDateString('de-DE') : 'Ebenen noch wie voreingestellt'}`}</small></div>
+      <div><b>${error ? dot('bad') + 'Datenbank nicht erreichbar' : dot('ok') + 'Cloud-Sync verbunden'}</b><small>${error ? esc(errText(error)) : `Antwort in ${ms} ms · ${settings.data ? 'Ebenen zuletzt geändert am ' + new Date(settings.data.updated_at).toLocaleDateString('de-DE') : 'Ebenen noch wie voreingestellt'}`}</small></div>
     </div>
     <div class="row">
       <div><b>Quellen</b><small>${error ? '–' : srcRows}</small></div>
     </div>
     <div class="row">
-      <div><b>Auf diesem Gerät</b><small>${cache ? `${cache.days ?? 0} Tage mit Daten · Stand ${new Date(cache.at).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' })}. ` : 'Noch kein Stand gespeichert. '}${waiting ? '⏳ Eine Änderung an den Ebenen wartet auf die Übertragung. Öffne YearInPixels mit Internet, dann wird automatisch nachgeschickt.' : 'Alles übertragen, nichts wartet.'}</small></div>
+      <div><b>Auf diesem Gerät</b><small>${cache ? `${cache.days ?? 0} Tage mit Daten · Stand ${new Date(cache.at).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' })}. ` : 'Noch kein Stand gespeichert. '}${waiting ? 'Eine Änderung an den Ebenen wartet auf die Übertragung. Öffne YearInPixels mit Internet, dann wird automatisch nachgeschickt.' : 'Alles übertragen, nichts wartet.'}</small></div>
     </div>
     <p class="note" style="margin:12px 0 0">YearInPixels liest nur deine eigenen Einträge und speichert keine Tageswerte. Niemand sonst sieht dein Jahr, auch Admins nicht. Name, Profilbild und Hell/Dunkel übernimmt YearInPixels aus diesem Konto.</p>`;
 }
@@ -459,44 +464,26 @@ async function dailymindCard(card, user) {
   if (hasStreakPush) Object.assign(st, { streak_enabled: false, streak_time: '21:00' }, streakPush.data || {});
   const hhmm = t => String(t).slice(0, 5);
   const box = card.querySelector('.app-body');
-  const reminder = (kind, icon, label, hint) => `
+  const toggle = (id, on, label, hint) => `
+    <label class="switch"><input type="checkbox" id="${id}"${on ? ' checked' : ''}><span><b>${label}</b><small>${hint}</small></span></label>`;
+  const reminder = (kind, label, hint) => `
     <div class="row">
       <label class="switch" style="padding:0;flex:1 1 220px">
         <input type="checkbox" data-dm="${kind}_enabled"${st[kind + '_enabled'] ? ' checked' : ''}>
-        <span><b>${icon} ${label}</b><small>${hint}</small></span>
+        <span><b>${label}</b><small>${hint}</small></span>
       </label>
       <input type="time" data-dm="${kind}_time" value="${hhmm(st[kind + '_time'])}" aria-label="Uhrzeit ${label}"${st[kind + '_enabled'] ? '' : ' disabled'}>
     </div>`;
   box.innerHTML = `
-    ${streakRow.error ? '' : `<h4>Streak</h4>
-    <p class="note">Zählt jeden Tag, an dem du in DailyMind etwas in die Morgen- oder Abendroutine schreibst. Ausgeschaltet zählt DailyMind nicht mehr, und der Streak erscheint weder in DailyMind noch im Dashboard.</p>
-    <div class="row">
-      <label class="switch" style="padding:0;flex:1 1 220px">
-        <input type="checkbox" id="dmStreak"${streakRow.data && !streakRow.data.enabled ? '' : ' checked'}>
-        <span><b>🔥 Streak zählen und anzeigen</b><small>Serie, Rekord und Wochenkalender</small></span>
-      </label>
-    </div>`}
-    <h4>TschickTracking</h4>
-    <p class="note">Zeigt in der Abendroutine die Frage „Wie viel hast du heute getschickt?“ mit Anzahl und Zusatzinfos.</p>
-    <div class="row">
-      <label class="switch" style="padding:0;flex:1 1 220px">
-        <input type="checkbox" id="dmTschick"${st.tschick_enabled ? ' checked' : ''}>
-        <span><b>🚬 TschickTracking</b><small>Zigaretten pro Tag festhalten</small></span>
-      </label>
-    </div>
-    <h4>TrinkTracking</h4>
-    <p class="note">Zeigt in der Abendroutine die Frage „Heute genug getrunken?“ mit „Leider, nein“, „Ja, klar doch“ und „+alkoholisch“. YearInPixels erkennt daran trockene Tage.</p>
-    <div class="row">
-      <label class="switch" style="padding:0;flex:1 1 220px">
-        <input type="checkbox" id="dmDrinks"${st.drinks_enabled ? ' checked' : ''}>
-        <span><b>💧 TrinkTracking</b><small>Genug getrunken und Alkohol festhalten</small></span>
-      </label>
-    </div>
+    <h4>Tagebuch</h4>
+    ${streakRow.error ? '' : toggle('dmStreak', !(streakRow.data && !streakRow.data.enabled), 'Streak zählen und anzeigen', 'Zählt jeden Tag mit einem Eintrag in der Morgen- oder Abendroutine. Ausgeschaltet erscheint der Streak weder in DailyMind noch im Dashboard.')}
+    ${toggle('dmTschick', st.tschick_enabled, 'TschickTracking', 'Fragt in der Abendroutine, wie viel du heute getschickt hast, mit Anzahl und Zusatzinfos.')}
+    ${toggle('dmDrinks', st.drinks_enabled, 'TrinkTracking', 'Fragt in der Abendroutine, ob du genug getrunken hast, auch Alkohol. YearInPixels erkennt daran trockene Tage.')}
     <h4>Tägliche Erinnerungen</h4>
     <p class="note">Eine Push-Benachrichtigung zur gewählten Uhrzeit. Hast du die Routine an dem Tag schon begonnen, kommt keine.</p>
-    ${reminder('morning', '☀️', 'Morgen-Erinnerung', 'Dankbarkeit, Tagesfokus und Affirmation')}
-    ${reminder('evening', '🌙', 'Abend-Erinnerung', 'Kleine Erfolge, gute Taten und Stimmung')}
-    ${hasStreakPush ? reminder('streak', '🔥', 'Streak-Erinnerung', 'Nur wenn deine Serie heute noch offen ist') : ''}
+    ${reminder('morning', 'Morgen-Erinnerung', 'Dankbarkeit, Tagesfokus und Affirmation')}
+    ${reminder('evening', 'Abend-Erinnerung', 'Kleine Erfolge, gute Taten und Stimmung')}
+    ${hasStreakPush ? reminder('streak', 'Streak-Erinnerung', 'Nur wenn deine Serie heute noch offen ist') : ''}
     <div class="row" id="dmDevice"></div>
     <div class="msg" hidden></div>
     <p class="note" style="margin:12px 0 0">Deine Einträge sind privat. Niemand sonst sieht sie, auch Admins nicht. Name, Profilbild und Hell/Dunkel übernimmt DailyMind aus diesem Konto.</p>`;
@@ -507,7 +494,7 @@ async function dailymindCard(card, user) {
     msg(out, ''); streakBox.disabled = true;
     try {
       check(await sb.from('streak_prefs').upsert({ user_id: user.id, app: 'dailymind', enabled: streakBox.checked }));
-      msg(out, streakBox.checked ? '✅ Streak eingeschaltet.' : 'Streak ausgeschaltet.', true);
+      msg(out, streakBox.checked ? 'Streak eingeschaltet.' : 'Streak ausgeschaltet.', true);
     } catch (err) { streakBox.checked = !streakBox.checked; msg(out, errText(err)); }
     streakBox.disabled = false;
   });
@@ -518,7 +505,7 @@ async function dailymindCard(card, user) {
     try {
       check(await sb.from('dailymind_push_settings').upsert({ user_id: user.id, tschick_enabled: tschickBox.checked }, { onConflict: 'user_id' }));
       st.tschick_enabled = tschickBox.checked;
-      msg(out, tschickBox.checked ? '✅ TschickTracking eingeschaltet.' : 'TschickTracking ausgeschaltet.', true);
+      msg(out, tschickBox.checked ? 'TschickTracking eingeschaltet.' : 'TschickTracking ausgeschaltet.', true);
     } catch (err) { tschickBox.checked = !tschickBox.checked; msg(out, errText(err)); }
     tschickBox.disabled = false;
   });
@@ -529,7 +516,7 @@ async function dailymindCard(card, user) {
     try {
       check(await sb.from('dailymind_push_settings').upsert({ user_id: user.id, drinks_enabled: drinksBox.checked }, { onConflict: 'user_id' }));
       st.drinks_enabled = drinksBox.checked;
-      msg(out, drinksBox.checked ? '✅ TrinkTracking eingeschaltet.' : 'TrinkTracking ausgeschaltet.', true);
+      msg(out, drinksBox.checked ? 'TrinkTracking eingeschaltet.' : 'TrinkTracking ausgeschaltet.', true);
     } catch (err) { drinksBox.checked = !drinksBox.checked; msg(out, errText(err)); }
     drinksBox.disabled = false;
   });
@@ -544,19 +531,19 @@ async function dailymindCard(card, user) {
     } else if (Notification.permission === 'denied') {
       text = 'Benachrichtigungen sind für diese Seite blockiert. Erlaube sie in den Browser- bzw. Systemeinstellungen.';
     } else if (await Push.current()) {
-      text = '✅ Dieses Gerät bekommt deine Erinnerungen.';
+      text = 'Dieses Gerät bekommt deine Erinnerungen.';
       btn = '<button class="btn ghost" type="button" data-dev="off">Hier ausschalten</button>';
     } else {
       text = 'Dieses Gerät bekommt noch keine Erinnerungen.';
       btn = '<button class="btn" type="button" data-dev="on">Auf diesem Gerät aktivieren</button>';
     }
-    dev.innerHTML = `<div style="flex:1 1 220px"><b>📱 Dieses Gerät</b><small>${esc(text)}</small></div>${btn}`;
+    dev.innerHTML = `<div style="flex:1 1 220px"><b>Dieses Gerät</b><small>${esc(text)}</small></div>${btn}`;
   }
   dev.addEventListener('click', async e => {
     const b = e.target.closest('[data-dev]'); if (!b) return;
     b.disabled = true; msg(out, '');
     try {
-      if (b.dataset.dev === 'on') { await Push.enable(sb); msg(out, '✅ Erinnerungen auf diesem Gerät aktiviert.', true); }
+      if (b.dataset.dev === 'on') { await Push.enable(sb); msg(out, 'Erinnerungen auf diesem Gerät aktiviert.', true); }
       else { await Push.disable(sb); msg(out, 'Auf diesem Gerät ausgeschaltet.', true); }
     } catch (err) { msg(out, errText(err)); }
     await paintDevice();
@@ -583,7 +570,7 @@ async function dailymindCard(card, user) {
     try {
       await save();
       if (el.type === 'checkbox') box.querySelector(`[data-dm="${key.replace('enabled', 'time')}"]`).disabled = !el.checked;
-      msg(out, deviceErr ? 'Gespeichert. Auf diesem Gerät: ' + errText(deviceErr) : '✅ Gespeichert.', !deviceErr);
+      msg(out, deviceErr ? 'Gespeichert. Auf diesem Gerät: ' + errText(deviceErr) : 'Gespeichert.', !deviceErr);
     } catch (err) {
       st[key] = before;
       if (el.type === 'checkbox') el.checked = before; else el.value = hhmm(before);
@@ -634,7 +621,6 @@ async function start() {
   const user = { id: session.user.id, email: session.user.email };
   document.body.classList.add('ready');
   $('who').textContent = 'Angemeldet als ' + user.email;
-  $('footWho').textContent = user.email;
 
   const redirectTo = location.origin + '/TravelBase/';
   OverallAccount.mountSettings($('mountProfile'), { sb });
