@@ -30,7 +30,6 @@ paintHidden();
    Fehlender Schlüssel = an bzw. 'normal'. Wirkt als Klassen an #sections (CSS in index.html). Lokal gemerkt. */
 const VIEW_KEY = 'dash-view';
 const VIEW_FLAGS = ['name', 'desc', 'changed', 'kpi', 'github', 'counts', 'status'];
-// Dazu 'today' und 'weather' (Bereich „Heute“, shared/today.js): nur per shows(), ohne Klasse
 let view = {};
 try { view = JSON.parse(localStorage.getItem(VIEW_KEY)) || {}; } catch (e) {}
 const shows = k => view[k] !== false;
@@ -156,7 +155,7 @@ const iconHtml = it => (ICONS[it.icon] || esc(it.icon))
   + (it.img ? `<img src="${esc(it.img)}" alt="" loading="lazy" onerror="this.remove()">` : '');
 
 /* ---------------- Favoriten (Stern, nur lokal auf diesem Gerät) ---------------- */
-/* ---------------- Einklappen (Heute, Mit Login, Ohne Login, Schnellzugriff, Mini-Tools; nur auf diesem Gerät) ---------------- */
+/* ---------------- Einklappen (Mit Login, Ohne Login, Schnellzugriff, Mini-Tools; nur auf diesem Gerät) ---------------- */
 const FOLD_KEY = 'dash-folded';
 const CHEV_ICON = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
 let folded = [];
@@ -179,7 +178,7 @@ paintFolded();
 
 /* Favoriten: user_metadata.dash_favs im Konto (App-URLs, gilt auf allen Geräten). Lokal gemerkt für offline. */
 const FAV_KEY = 'dash-favs';
-try { localStorage.removeItem('dash-usage'); } catch (e) {} // Altlast von „Häufig benutzt“
+try { ['dash-usage', 'dash-today'].forEach(k => localStorage.removeItem(k)); } catch (e) {} // Altlasten von „Häufig benutzt“ und „Heute“
 let favs = [];
 try { favs = JSON.parse(localStorage.getItem(FAV_KEY)) || []; } catch (e) {}
 const isFav = it => favs.includes(it.url);
@@ -253,7 +252,6 @@ function render() {
   paintStatus();
   paintStreak();
   if (window.Kpi) Kpi.paint(localStorage.getItem(ACCESS_KEY));
-  Today.paint();
 }
 
 /* ---------------- Streak an der Kachel (Berechnung auf dem Server, shared/streak.js) ---------------- */
@@ -266,21 +264,12 @@ function paintStreak() {
 }
 async function loadStreak() {
   if (!sb) return;
-  loadToday();
+  if (window.Kpi) Kpi.load(sb, localStorage.getItem(ACCESS_KEY)); // Kennzahlen an den Kacheln
   if (!window.Streak) return;
   streakSt = streakSt || Streak.cached(localStorage.getItem(ACCESS_KEY));
   paintStreak();
-  try { streakSt = await Streak.status(sb, 'dailymind'); paintStreak(); Today.paint(); }
+  try { streakSt = await Streak.status(sb, 'dailymind'); paintStreak(); }
   catch (e) { if (navigator.onLine) console.warn('Streak', e); }
-}
-
-// Kennzahlen (Kacheln) und Bereich „Heute“ (shared/today.js); braucht die App-Rollen, deshalb auch nach loadAllowed
-async function loadToday() {
-  let id = null;
-  try { id = localStorage.getItem(ACCESS_KEY); } catch (e) {}
-  if (!sb || !id) return;
-  Today.load(sb, id);
-  if (window.Kpi) { await Kpi.load(sb, id); Today.paint(); }
 }
 
 /* ---------------- Letzte Änderung (GitHub, 15 Min. zwischengespeichert) ---------------- */
@@ -402,7 +391,7 @@ async function loadAllowed(id) {
     const list = await allowedApps(PROJECTS.filter(it => it.app));
     syncedAt = new Date(); syncFailed = false;
     try { localStorage.setItem(APPS_KEY, JSON.stringify({ id, apps: list, t: syncedAt.getTime() })); } catch (e) {}
-    if (String(list) !== String(allowed)) { const first = !allowed; allowed = list; render(); if (first) Today.load(sb, id); }
+    if (String(list) !== String(allowed)) { allowed = list; render(); }
   } catch (e) { syncFailed = true; if (navigator.onLine) console.warn('App-Zugriff', e); }
   paintOffline();
 }
@@ -618,7 +607,7 @@ const gate = (() => {
       if (r && r.error) { try { localStorage.removeItem(sb.auth.storageKey); } catch (e) {} } }
     // Offline-Kopien der Apps mit persönlichen Daten entfernen (gemeinsame Sitzung); ungesendete Änderungen bleiben
     try { Object.keys(localStorage).filter(k => /^(jobtracker|yearinpixels)-(cache|me|access)-/.test(k)).forEach(k => localStorage.removeItem(k)); } catch (e) {}
-    Today.clear();
+    Weather.clear();
     document.body.classList.remove('signed-in');
     profileMenu.refresh(null);
     show('loginForm'); msg('');
@@ -752,8 +741,6 @@ async function saveOrder(grid) {
 })();
 // Zurück aus einem Projekt (bfcache) oder App wieder im Vordergrund: Zeiten & Status auffrischen
 window.addEventListener('pageshow', e => { if (e.persisted) { loadPushed(); checkSupabase(); loadStreak(); } });
-// Fenster nebeneinander: Zurückklicken ins Dashboard löst kein visibilitychange aus
-window.addEventListener('focus', () => { if (started && sb) { let id = null; try { id = localStorage.getItem(ACCESS_KEY); } catch (e) {} if (id) Today.load(sb, id); } });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { paintPushed(); loadPushed(); checkSupabase(); if (started) loadStreak(); } });
 
 /* Klick auf den abgedunkelten Hintergrund eines <dialog>? (e.target ist auch beim Innenrand der Dialog selbst) */

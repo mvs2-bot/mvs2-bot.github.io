@@ -282,8 +282,6 @@ async function dashboardVisibility(box) {
 /* Ansicht der Kacheln: user_metadata.dash_view (gilt fürs Konto). Nur Abweichungen werden gespeichert:
    size: 'compact', <Schalter>: false. Das Dashboard setzt daraus Klassen an #sections (shared/dashboard.js paintView). */
 const VIEW_OPTS = [
-  { key: 'today', name: 'Bereich „Heute“', desc: 'Reise, Streak, Einnahmen und Termine ganz oben' },
-  { key: 'weather', name: 'Wetter in „Heute“', desc: 'Standort bleibt auf dem Gerät, abgerufen wird auf ca. 1 km genau' },
   { key: 'name', name: 'App-Name', desc: 'Name auf der Kachel' },
   { key: 'desc', name: 'Kurzbeschreibung', desc: 'Kleine Info unter dem Namen' },
   { key: 'changed', name: 'Letzte Änderung', desc: '„Geändert vor …“, nur auf großen Bildschirmen' },
@@ -296,7 +294,7 @@ const viewOf = v => (v && typeof v === 'object' && !Array.isArray(v) ? { ...v } 
 function viewCard(v) {
   v = viewOf(v);
   return `
-    <p class="card-label">Ansicht des Dashboards</p>
+    <p class="card-label">Ansicht der Kacheln</p>
     <div class="card" data-view>
       <div class="row">
         <div><b>Kachelgröße</b><small>Kompakt zeigt mehr Apps auf einmal.</small></div>

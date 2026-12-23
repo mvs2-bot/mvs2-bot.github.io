@@ -16,7 +16,7 @@ Kein Build, kein npm: reines HTML/CSS/JS, supabase-js per CDN. Sprache in UI, Ko
 | --- | --- |
 | `index.html` | Dashboard: Markup + CSS; Skripte alle mit `defer` (Reihenfolge zählt) |
 | `shared/dashboard.js` | Dashboard-Logik: Kacheln aus `PROJECTS`, Suche (Apps, Links, Tools, Befehle), Bearbeiten-Modus (Drag & Drop → `dash_order`/`dash_favs`), `toast()`, Login, Statuspunkte, Offline-Hinweis, Streak-Chip |
-| `shared/today.js` | Bereich „Heute“: Wetter (Open-Meteo, erst nach Antippen), Streak, MicroTrack, `jobtracker_tasks`, nächste Reise; Cache `dash-today`, `dash-wx` |
+| `shared/weather.js` | Wetter-Fenster des Mini-Tools (Open-Meteo, erst nach Antippen), Cache `dash-wx` |
 | `shared/tools.js` | Mini-Tools des Dashboards (Sonne, Timer, Stoppuhr, Urlaub, Mond …); Timer/Stoppuhr laufen über `dash-clock` weiter |
 | `konto.html` | Kontoeinstellungen (Profil, Passwort, Kacheln ein/aus, App-Bereiche) |
 | `admin.html` | Verwaltung (Nutzer, App-Zugriffe, Streak-Übersicht, TravelBase-Admin), Edge Function `overall-admin` |
@@ -63,7 +63,7 @@ Kein Build, kein npm: reines HTML/CSS/JS, supabase-js per CDN. Sprache in UI, Ko
 - Geteilte Dateien liegen zentral unter `/shared/` (Apps laden sie per absolutem Pfad, ihr SW cacht `/shared/…` mit): `ios-nav.js`, `streak.js/.css` nur hier ändern; `overall-account.js` in supabase-core ändern und hierher kopieren. Vorher `tests/smoke/` laufen lassen.
 - Neue Farben als Variable in `shared/tokens.css` (`:root` und Dark-Theme), nicht hart im Markup.
 - Dashboard-Einstellungen pro Konto in `user_metadata`: `dash_order`, `dash_favs`, `dash_hidden`, `dash_view` (lokal gespiegelt).
-  `dash_view` = Ansicht der Kacheln, nur Abweichungen: `size: 'compact'`, `name|desc|changed|kpi|github|counts|status|today|weather: false`;
+  `dash_view` = Ansicht der Kacheln, nur Abweichungen: `size: 'compact'`, `name|desc|changed|kpi|github|counts|status: false`;
   Dashboard setzt daraus Klassen `v-…` an `#sections` (CSS in `index.html`), keine DB-Migration nötig.
 - Neue gecachte Datei → in `ASSETS` von `sw.js` aufnehmen und Version erhöhen.
 - Bewegung: häufige Aktionen ≤ 250 ms und nie blockierend; `prefers-reduced-motion` beachten. Bestätigung per Klasse `.did`

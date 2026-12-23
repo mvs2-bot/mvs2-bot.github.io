@@ -1,4 +1,4 @@
-// Mini-Tools des Dashboards (Sonne, Münze, Würfel, Wetter, Timer, Stoppuhr, Urlaub, Mond). Lädt mit defer nach today.js und dashboard.js.
+// Mini-Tools des Dashboards (Sonne, Münze, Würfel, Wetter, Timer, Stoppuhr, Urlaub, Mond). Lädt mit defer nach weather.js und dashboard.js.
 
 /* ---------------- Mini-Tools: Sonnenauf-/-untergang ----------------
    Lokal berechnet (Sonnenstand-Formel wie suncalc), keine API nötig. Standort per Browser-GPS. */
@@ -38,7 +38,7 @@ function sunTimes(date, lat, lng) {
   $('coinBtn').addEventListener('click', () => show(`Münze: ${rnd(2) ? 'Kopf' : 'Zahl'}`));
   $('diceBtn').addEventListener('click', () => { const n = rnd(6); show(`Würfel: ${'⚀⚁⚂⚃⚄⚅'[n]} ${n + 1}`); });
 
-  $('wxBtn').addEventListener('click', () => Today.openWeather()); // Wetter: shared/today.js
+  $('wxBtn').addEventListener('click', () => Weather.open()); // Wetter: shared/weather.js
 
   /* Timer und Stoppuhr teilen sich eine Zeile; es läuft immer nur eins. Beginn bzw. Ende stehen in localStorage 'dash-clock',
      so laufen sie weiter, wenn man eine App öffnet oder neu lädt. Der Tab-Titel zeigt die Restzeit. */
@@ -105,10 +105,18 @@ function sunTimes(date, lat, lng) {
     show(`Mond: ${names[Math.round(age / P * 8) % 8]} · ${light} % beleuchtet · nächster Vollmond ${inTagen(Math.round(toFull))} · Neumond ${inTagen(Math.round(toNew))}`);
   });
 
-  // Urlaub: kommende feste Reisen aus TravelBase (shared/today.js)
-  $('tripBtn').addEventListener('click', () => {
-    const list = Today.trips().slice(0, 4);
-    if (!list.length) return show('Keine kommende Reise in TravelBase.');
-    show(list.map(t => { const n = Today.daysTo(t.start); return `${t.title}: ${n > 0 ? inTagen(n) : `läuft (Tag ${1 - n})`}`; }).join(' · '));
+  // Urlaub: kommende feste Reisen aus TravelBase, bei jedem Antippen frisch geholt
+  $('tripBtn').addEventListener('click', async () => {
+    show('Reisen werden geladen …');
+    try {
+      const { data, error } = await sb.rpc('travelbase_my_trips');
+      if (error) throw error;
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      const days = d => Math.round((new Date(d + 'T00:00') - today) / 864e5);
+      const list = (data || []).filter(t => t.start_date && !t.tentative && !t.archived && days(t.end_date || t.start_date) >= 0)
+        .sort((a, b) => a.start_date < b.start_date ? -1 : 1).slice(0, 4);
+      if (!list.length) return show('Keine kommende Reise in TravelBase.');
+      show(list.map(t => { const n = days(t.start_date); return `${t.title}: ${n > 0 ? inTagen(n) : `läuft (Tag ${1 - n})`}`; }).join(' · '));
+    } catch (e) { show('Reisen nicht abrufbar (offline?).'); }
   });
 })();
