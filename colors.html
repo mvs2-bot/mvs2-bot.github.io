@@ -88,7 +88,7 @@ const ACCENT = ['--p1', '--accent', '--primary', '--brand', '--green'];
 const DARK = /^(:root|html|body)?(\[data-theme="?dark"?\]|\.dark)$/, LIGHT = /^(:root|html)(\[data-theme="?light"?\])?$|^\[data-theme="?light"?\]$/;
 
 /* Variablen aus einem Stylesheet sammeln, der Browser parst (auch @media prefers-color-scheme: dark) */
-function collect(css, light, dark) {
+function collect(css, light, dark, only) {
   const sheet = new CSSStyleSheet();
   try { sheet.replaceSync(css); } catch (e) { return; }
   const walk = (rules, inDark) => { for (const r of rules) {
@@ -100,6 +100,8 @@ function collect(css, light, dark) {
     if (!r.selectorText) continue;
     const sel = r.selectorText.split(',').map(s => s.trim());
     const to = sel.some(s => DARK.test(s)) || (inDark && sel.some(s => LIGHT.test(s) || /^:root:not/.test(s))) ? dark : !inDark && sel.some(s => LIGHT.test(s)) ? light : null;
+    // Manche Apps sind von Haus aus dunkel (:root mit color-scheme: dark), hell steht dann in [data-theme="light"]
+    if (to === light && r.style.colorScheme === 'dark') { for (const p of r.style) if (p.startsWith('--')) only[p] = r.style.getPropertyValue(p).trim(); }
     if (to) for (const p of r.style) if (p.startsWith('--')) to[p] = r.style.getPropertyValue(p).trim();
   } };
   walk(sheet.cssRules, false);
@@ -120,7 +122,7 @@ function label(v) {
   return m ? '#' + m.slice(1, 4).map(n => (+n).toString(16).padStart(2, '0')).join('') + ' ' + Math.round(m[4] * 100) + ' %' : ctx.fillStyle;
 }
 async function readApp(app) {
-  const base = new URL(app.url, location.href), light = {}, dark = {};
+  const base = new URL(app.url, location.href), light = {}, dark = {}, only = {}; // only = dunkle Grundfarben aus :root
   const get = async u => { const r = await fetch(u, { signal: AbortSignal.timeout(12000) }); if (!r.ok) throw new Error(r.status); return r.text(); };
   try {
     const doc = new DOMParser().parseFromString(await get(base), 'text/html');
@@ -130,9 +132,9 @@ async function readApp(app) {
       const u = new URL(el.getAttribute('href'), base);
       return u.origin === base.origin && u.pathname.startsWith(base.pathname) ? get(u).catch(() => '') : '';
     }));
-    css.forEach(c => c && collect(c, light, dark));
+    css.forEach(c => c && collect(c, light, dark, only));
   } catch (e) { return { ...app, failed: true, tokens: [] }; }
-  const both = { ...light, ...dark };
+  const both = { ...light, ...only, ...dark };
   const tokens = Object.keys(both).map(n => {
     const l = colorOf(n, light), d = colorOf(n, both);
     return l || d ? { n, l, d: d === l ? null : d } : null;
